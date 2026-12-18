@@ -373,7 +373,10 @@ function buildFuture(f, tv, cnbc, fv, previous) {
     if (v && v.prevClose !== null && prev !== null) {
       const pass = same(v.prevClose, prev);
       checks.push({ label: `Prior settlement, ${contractLabel(key)} contract`, a: ["Finviz", v.prevClose], b: ["TradingView", round(prev, 6)], pass });
-      if (pass && refT && refC) status = "verified";
+      if (pass && refT && refC) {
+        status = "verified";
+        statusNote = `The ${contractLabel(key)} contract is carried by one feed. That feed is proven against a second feed on the ${contractLabel(refKey)} contract, and the prior settlement matches a third feed exactly.`;
+      }
     }
     if (v && v.last !== null) {
       const pass = rel(v.last, value) <= HRC_BAND;

@@ -146,7 +146,7 @@
   const signed = (n, d) => (n > 0 ? "+" : n < 0 ? "−" : "") + fmt(Math.abs(n), d);
 
   function badge(i) {
-    if (i.status === "verified") return '<span class="pill good" title="Two independent feeds agree">✓ Verified</span>';
+    if (i.status === "verified") return '<span class="pill good" title="Passed its cross-checks. Open Source and checks for the numbers.">✓ Verified</span>';
     if (i.status === "official") return '<span class="pill neutral" title="Published by the U.S. Bureau of Labor Statistics">Official figure</span>';
     if (i.status === "held") return '<span class="pill warn">! Held at last verified</span>';
     if (i.status === "single") return '<span class="pill warn">! One feed only</span>';
@@ -271,7 +271,7 @@
     const flagged = L.instruments.filter((i) => ["held", "single", "unavailable"].includes(i.status));
     document.getElementById("health").innerHTML = flagged.length
       ? `<span class="pill warn">! ${flagged.length} of ${L.instruments.length} need attention</span>`
-      : `<span class="pill good">✓ All ${priced.length} prices verified</span>`;
+      : `<span class="pill good">✓ All ${priced.length} prices passed checks</span>`;
     const age = Date.now() - new Date(L.generatedAt).getTime();
     document.getElementById("updated").innerHTML = `Feed checked <strong>${esc(stamp(L.generatedAt))}</strong>`;
     const banner = document.getElementById("banner");
