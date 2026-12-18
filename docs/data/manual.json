@@ -1,0 +1,5 @@
+{
+  "_how_to_use": "Optional. Prices from a licensed source or supplier sheet that have no public feed (PVC and ABS by grade). Add one object per price to entries. Required: name, value, asOf (YYYY-MM-DD), source. Optional: sub, unit, prefix, decimals, group.",
+  "_example": { "name": "PVC Resin: Pipe Grade", "sub": "Contract price", "value": 0.00, "prefix": "$", "unit": "USD / lb", "decimals": 2, "asOf": "2027-01-01", "source": "name of the report", "group": "Resins" },
+  "entries": []
+}
