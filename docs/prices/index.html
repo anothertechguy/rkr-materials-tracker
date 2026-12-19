@@ -441,8 +441,8 @@
       if (!state.latest) throw new Error("no data");
       const r = await liveRead();
       render();
-      const others = state.latest.instruments.length - r.total;
-      if (r.total && r.confirmed === r.total) { cls = "good"; msg = `Live read ${clock(state.liveAt)}: ${r.confirmed} of ${r.total} exchange prices confirmed by both feeds. The other ${others} figures update once a day or once a month and are current as published.`; }
+      const rest = state.latest.instruments.filter((i) => !state.live[i.id]).length;
+      if (r.total && r.confirmed === r.total) { cls = "good"; msg = `Live read ${clock(state.liveAt)}: ${r.confirmed} of ${r.total} exchange prices confirmed by both feeds. The other ${rest} cards are not part of the live read and show the last automatic check.`; }
       else if (r.confirmed) { cls = "warn"; msg = `Live read ${clock(state.liveAt)}: ${r.confirmed} of ${r.total} exchange prices confirmed by both feeds. The rest keep their published values; open "Source and checks" on a card for the numbers.`; }
       else { cls = "warn"; msg = `Live read ${clock(Date.now())}: the live feeds could not be reached from this browser. Showing the prices published at the last automatic check.`; }
     } catch (e) {

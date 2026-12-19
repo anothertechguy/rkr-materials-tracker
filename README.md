@@ -1,6 +1,14 @@
-# RKR Materials Price Tracker
+# Paul's AI Dashboard (RKR)
 
-One page showing the materials RKR's manufacturers price against. Static site, no server, no database, no paid services.
+Static site, no server, no database, no paid services. Three pages under `docs/`:
+
+| Page | Address | What it is |
+|---|---|---|
+| Home | `/` | Paul's AI Dashboard: links to everything below |
+| Material Prices | `/prices/` | The materials RKR's manufacturers price against |
+| Email Signature | `/signature/` | Fill-in builder for the RKR Outlook signature; shareable with all staff |
+
+The home page also links to the website design concepts, which live on claude.ai and open only for people that artifact is shared with.
 
 ## What it shows
 
@@ -21,11 +29,18 @@ PVC and ABS by grade have no public price. Add licensed or supplier prices to `d
 
 - A futures price is marked **Verified** only when two independent feeds agree: to the tick for settlements, within 1% for delayed last trades.
 - If feeds disagree, the card is **Held** at its last verified value and says why.
-- If no market price can be read at all, nothing is published. The page's "Feed checked" time stops advancing and a banner appears after 90 minutes. After an hour without data the run fails, which emails the repository owner.
+- If no market price can be read at all, nothing is published. The page's "Last automatic check" time stops advancing and a banner appears after 90 minutes. After an hour without data the run fails, which emails the repository owner.
 - Every publish is a git commit, so there is a timestamped record of every value the page has ever shown.
 - A failed run emails the repository owner (GitHub's default for failed workflows).
 
+- **Refresh now** on the prices page re-reads copper, WTI and Brent from CNBC and TradingView in the visitor's browser and shows a price only when both agree. It never writes to the published files. HRC steel, tin, scrap and resin are not part of the live read.
+- Each card's "Source and checks" drawer shows both numbers and links to the public pages where they can be checked by eye.
+
 Run `node scripts/selftest.mjs` to prove the hold and outage behaviour against live data.
+
+## Email signature
+
+`docs/signature/index.html` builds a table-based, inline-styled signature and copies it as rich text for Outlook, plus a text-only version for Outlook's phone apps. Brand details (logo, colors, social links, default office numbers) are in the `BRAND` object and the form defaults at the top of that file. The logo in every signature loads from `docs/assets/rkr-logo-signature.png` on this site, so that file must stay published at the same address.
 
 ## Run locally
 
