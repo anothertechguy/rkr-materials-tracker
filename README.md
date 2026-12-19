@@ -17,11 +17,11 @@ PVC and ABS by grade have no public price. Add licensed or supplier prices to `d
 
 ## How it stays correct
 
-`scripts/fetch.mjs` runs on a schedule (`.github/workflows/update.yml`) and writes `docs/data/latest.json` and `docs/data/history.json`.
+`scripts/fetch.mjs` runs every 15 minutes (`.github/workflows/update.yml`) and writes `docs/data/latest.json` and `docs/data/history.json`. The workflow is a loop that restarts itself about every five hours; an hourly cron is only a safety net, because GitHub's cron scheduler proved unreliable (one run in three hours on 2026-12-18).
 
 - A futures price is marked **Verified** only when two independent feeds agree: to the tick for settlements, within 1% for delayed last trades.
 - If feeds disagree, the card is **Held** at its last verified value and says why.
-- If no market price can be read at all, nothing is published. The page's "Feed checked" time stops advancing and a banner appears after 3 hours.
+- If no market price can be read at all, nothing is published. The page's "Feed checked" time stops advancing and a banner appears after 90 minutes. After an hour without data the run fails, which emails the repository owner.
 - Every publish is a git commit, so there is a timestamped record of every value the page has ever shown.
 - A failed run emails the repository owner (GitHub's default for failed workflows).
 
@@ -35,5 +35,5 @@ Run `node scripts/selftest.mjs` to prove the hold and outage behaviour against l
 ## Known limits
 
 - The feeds are public delayed quotes, not a licensed exchange data contract. For contractual use, a licensed feed (for example Barchart or a CME data vendor) replaces the three fetch functions; nothing else changes.
-- GitHub's scheduler can run late at busy times. Each card carries its own as-of time, so a late run is visible, never silent.
+- The update loop runs on GitHub's free hosted runners. If GitHub Actions itself is down, updates pause and the page says so. A Cloudflare Worker cron trigger is the sturdier trigger if this ever becomes business-critical.
 - Period changes (1W, 1M, 3M, YTD) use the front-month continuous series, so a contract roll is included in the change.

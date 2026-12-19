@@ -1,38 +1,74 @@
 name: Update prices
 
+# GitHub's cron scheduler is best-effort: on 2026-12-18 it fired once in three hours
+# for a 15-minute schedule. So this workflow does not depend on it for cadence.
+# One run loops for about five hours, updating every 15 minutes, then starts its
+# own successor. The hourly cron below is only a safety net that restarts the loop
+# if it ever stops; while a loop is running, a cron run exits in under three minutes.
+
 on:
   schedule:
-    # Every 15 minutes. Exchanges trade Sunday evening through Friday evening (U.S. time);
-    # weekend runs keep tin and the monthly indexes current and prove the feed is alive.
-    - cron: "3,18,33,48 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
-
-concurrency:
-  group: update-prices
-  cancel-in-progress: false
+  actions: write
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 345
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Fetch and cross-check
-        run: node scripts/fetch.mjs
-      - name: Publish if anything changed
+
+      - name: Stand down if a loop is already running
+        id: guard
+        run: |
+          for attempt in 1 2 3 4 5; do
+            older=$(gh run list --workflow update.yml --status in_progress --limit 20 --json databaseId \
+              --jq "[.[] | select(.databaseId < ${GITHUB_RUN_ID})] | length")
+            if [ "$older" = "0" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "An earlier run is still active (check $attempt of 5)."
+            sleep 30
+          done
+          echo "A loop is already running. Nothing to do."
+          echo "run=false" >> "$GITHUB_OUTPUT"
+
+      - name: Update every 15 minutes
+        if: steps.guard.outputs.run == 'true'
         run: |
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
-          git add docs/data/latest.json docs/data/history.json
-          if git diff --cached --quiet; then
-            echo "No change."
-          else
-            git commit -m "Prices $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
+          end=$(( $(date +%s) + 5 * 3600 ))
+          failures=0
+          while :; do
+            git pull -q --rebase || true
+            if node scripts/fetch.mjs; then
+              failures=0
+              git add docs/data/latest.json docs/data/history.json
+              if ! git diff --cached --quiet; then
+                git commit -q -m "Prices $(date -u +%Y-%m-%dT%H:%MZ)"
+                git push -q || { git pull -q --rebase && git push -q; } || echo "Push failed this cycle."
+              fi
+            else
+              failures=$(( failures + 1 ))
+              git checkout -q -- docs/data 2>/dev/null || true
+              echo "No market price could be read (failure $failures in a row)."
+            fi
+            # Four failed cycles in a row is an hour without data: hand over and raise the alarm.
+            if [ "$failures" -ge 4 ]; then break; fi
+            now=$(date +%s)
+            if [ "$now" -ge "$end" ]; then break; fi
+            sleep $(( 900 - now % 900 + 20 ))
+          done
+          gh workflow run update.yml
+          if [ "$failures" -ge 4 ]; then
+            echo "::error::No price source answered for an hour. The page is holding its last verified values."
+            exit 1
           fi
