@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sacramento&display=swap">
 <style>
   :root {
     --bg: #f4f6f9; --surface: #ffffff; --ink: #0f1c2e; --ink-2: #4a5a70; --ink-3: #6b7a8d;
@@ -46,10 +46,18 @@
   .note ul { margin: 0 0 10px; padding-left: 20px; max-width: 84ch; color: var(--ink-2); }
   .note li { margin-bottom: 3px; }
   .note strong { color: var(--ink); }
-  .by { font: 400 34px/1.1 "Nothing You Could Do", "Segoe Script", "Snell Roundhand", "Bradley Hand", "Brush Script MT", cursive; color: var(--navy); }
-  .by::before { content: "\2014\00a0"; font: 400 20px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink-3); }
+  .by { display: inline-block; font: 400 40px/1 "Sacramento", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; color: #1B2F57; white-space: nowrap; transform: rotate(-4deg); transform-origin: left bottom; padding: 4px 6px 0 2px; }
+  .sticky { position: relative; box-sizing: border-box; width: 100%; max-width: 356px; margin: 20px 0 10px 6px; padding: 26px 20px 10px; background: linear-gradient(177deg, #FFF7B8 0%, #FDE77A 100%); color: #3A2E06; font-size: 14.5px; line-height: 1.5; transform: rotate(-1.2deg); border-radius: 2px 2px 3px 16px / 2px 2px 3px 28px; box-shadow: 0 1px 1px rgba(0,0,0,.14), 0 16px 22px -14px rgba(0,0,0,.5); }
+  .sticky::before { content: ""; position: absolute; top: -9px; left: 50%; width: 96px; height: 22px; margin-left: -48px; transform: rotate(1.6deg); background: rgba(233,227,204,.78); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .sticky p { margin: 0 0 8px; max-width: none; font-size: inherit; color: inherit; }
+  .sticky strong { color: #241C02; font-weight: 650; }
+  .sticky .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 46px; }
+  .sticky a.more { color: #5A3D00; font-size: 13px; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; padding-bottom: 8px; }
+  .sticky .by { margin-left: auto; }
 
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 981px) { .intro { grid-template-columns: minmax(0, 1fr) 356px; column-gap: 34px; align-items: start; } .intro > .sticky { margin: 26px 6px 0 0; } }
+  .steps { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; }
   .steps li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--neutral-bg); font-size: 14.5px; color: var(--ink-2); }
   .steps li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: var(--surface); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
   .steps strong { color: var(--ink); }
@@ -93,7 +101,7 @@
   footer p { margin: 0 0 6px; max-width: 900px; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .note, .steps, .site { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+    .sticky, .steps, .site { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
     .steps { animation-delay: .08s; } .site:nth-of-type(1) { animation-delay: .14s; } .site:nth-of-type(2) { animation-delay: .2s; } .site:nth-of-type(3) { animation-delay: .26s; }
     @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
   }
@@ -119,26 +127,21 @@
     </div>
   </nav>
 
+  <div class="intro">
+  <div>
   <h1>Website Concepts</h1>
-
-  <section class="note" aria-labelledby="note-h">
-    <h2 id="note-h">A note before you look</h2>
-    <p>Paul, here are three website concepts for RKR: Website A, B and C.</p>
-    <p><strong>Please keep in mind that these are mock-ups.</strong> We haven't sat down yet to talk through structure, colors or content, so nothing here is decided.</p>
-    <ul>
-      <li><strong>Fonts</strong> can change. If a headline feels too bold, we tone it down.</li>
-      <li><strong>Colors</strong> can change entirely. Each site has five color sets you can try right now.</li>
-      <li><strong>Layout, wording and photos</strong> can all change.</li>
-    </ul>
-    <p>These are concepts to show you that we can bring a new rkrnet.com to life. Tell me what you like and don't like in each one, and we'll take it from there.</p>
-    <div class="by" role="img" aria-label="Signed, Sean">Sean</div>
-  </section>
-
   <ol class="steps" aria-label="How to look through them">
     <li><span><strong>Click a website</strong> below. The full site opens in a new tab.</span></li>
     <li><span><strong>Click around</strong> its five pages: home, manufacturers, sales region, staff and contact.</span></li>
     <li><span><strong>Try the colors.</strong> Use the color buttons in the dark bar at the top of each site.</span></li>
   </ol>
+  </div>
+  <aside class="sticky" aria-label="A note from Sean">
+    <p>Paul, <strong>these three are mock-ups.</strong> We haven't talked through structure, colors or content yet, so nothing here is decided.</p>
+    <p>Fonts, colors, layout, wording and photos can all change. Tell me what you like and don't like in each one.</p>
+    <div class="foot"><span class="by" role="img" aria-label="Signed, Sean">Sean</span></div>
+  </aside>
+  </div>
 
   <section class="site" id="website-a" aria-labelledby="a-h">
     <a class="frame" href="a/" target="_blank" rel="noopener" aria-label="Open Website A in a new tab">

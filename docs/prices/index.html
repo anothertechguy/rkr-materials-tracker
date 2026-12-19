@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sacramento&display=swap">
 <style>
   :root {
     --bg: #f4f6f9; --surface: #ffffff; --ink: #0f1c2e; --ink-2: #4a5a70; --ink-3: #6b7a8d;
@@ -60,13 +60,27 @@
   .about-body h3 { margin: 14px 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 700; }
   .about-body ul { margin: 0 0 4px; padding-left: 18px; } .about-body li { margin-bottom: 3px; }
   .about-body strong { color: var(--ink); font-weight: 650; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .top > * { min-width: 0; }
+  @media (min-width: 981px) {
+    .top { grid-template-columns: minmax(0, 1fr) 356px; grid-template-rows: auto auto auto 1fr; column-gap: 30px; align-items: start; }
+    .top > * { grid-column: 1; }
+    .top > .sticky { grid-column: 2; grid-row: 1 / span 4; margin: 16px 6px 0 0; }
+  }
+  .chk-note { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); }
   .about-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
   .hours { width: 100%; max-width: 860px; border-collapse: collapse; margin: 0 0 10px; }
   .hours th { text-align: left; font-weight: 650; color: var(--ink); padding: 6px 16px 6px 0; vertical-align: top; white-space: nowrap; border-bottom: 1px solid var(--line); width: 1%; }
   .hours td { padding: 6px 0; border-bottom: 1px solid var(--line); }
   .about-body .fine { font-size: 12.5px; color: var(--ink-3); }
-  .by { font: 400 32px/1.1 "Nothing You Could Do", "Segoe Script", "Snell Roundhand", "Bradley Hand", "Brush Script MT", cursive; color: var(--navy); }
-  .by::before { content: "\2014\00a0"; font: 400 19px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink-3); }
+  .by { display: inline-block; font: 400 40px/1 "Sacramento", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; color: #1B2F57; white-space: nowrap; transform: rotate(-4deg); transform-origin: left bottom; padding: 4px 6px 0 2px; }
+  .sticky { position: relative; box-sizing: border-box; width: 100%; max-width: 356px; margin: 20px 0 10px 6px; padding: 26px 20px 10px; background: linear-gradient(177deg, #FFF7B8 0%, #FDE77A 100%); color: #3A2E06; font-size: 14.5px; line-height: 1.5; transform: rotate(-1.2deg); border-radius: 2px 2px 3px 16px / 2px 2px 3px 28px; box-shadow: 0 1px 1px rgba(0,0,0,.14), 0 16px 22px -14px rgba(0,0,0,.5); }
+  .sticky::before { content: ""; position: absolute; top: -9px; left: 50%; width: 96px; height: 22px; margin-left: -48px; transform: rotate(1.6deg); background: rgba(233,227,204,.78); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .sticky p { margin: 0 0 8px; max-width: none; font-size: inherit; color: inherit; }
+  .sticky strong { color: #241C02; font-weight: 650; }
+  .sticky .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 46px; }
+  .sticky a.more { color: #5A3D00; font-size: 13px; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; padding-bottom: 8px; }
+  .sticky .by { margin-left: auto; }
   .banner { display: none; margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-weight: 600; font-size: 14px; }
   .toolbar { display: flex; align-items: center; gap: 10px 16px; margin: 16px 0 4px; flex-wrap: wrap; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
   .toolbar .lbl { font-size: 13px; color: var(--ink-2); }
@@ -122,7 +136,7 @@
     .tabs { margin-left: 0; width: 100%; flex-wrap: nowrap; } .tabs a { padding: 8px 12px 10px; font-size: 14px; white-space: nowrap; } .tabs .long { display: none; } .tabs .short { display: inline; } .brand { padding-bottom: 4px; }
     .head-meta { margin-left: 0; text-align: left; width: 100%; } .value { font-size: 30px; }
     .refresh { margin-left: 0; width: 100%; justify-content: space-between; } .cadence { text-align: left; }
-    .about > summary { padding: 12px 14px 12px 18px; } .about-body { padding: 0 14px 12px 18px; } .about-cols { grid-template-columns: 1fr; }
+    .about > summary { padding: 12px 14px 12px 18px; } .about > summary .s { display: none; } .about-body { padding: 0 14px 12px 18px; } .about-cols { grid-template-columns: 1fr; }
     .hours th { white-space: normal; width: 38%; padding-right: 10px; }
     .periods { gap: 4px; } .periods div { padding: 5px 6px; } .periods dd { font-size: 12.5px; }
   }
@@ -139,6 +153,7 @@
     </div>
   </nav>
 
+  <div class="top">
   <div class="pagehead">
     <h1>Material Prices</h1>
     <div class="head-meta">
@@ -148,10 +163,16 @@
   </div>
   <div class="banner" id="banner" role="status"></div>
 
-  <details class="about" id="about" open>
-    <summary><span>A note on this page</span><span class="s">Sources, refresh times and market hours</span><span class="t" aria-hidden="true"></span></summary>
+  <aside class="sticky" aria-label="A note from Sean">
+    <p>Paul, these are the materials you asked for. Prices come from the exchanges (CME Group, ICE, LME) and the U.S. Bureau of Labor Statistics.</p>
+    <p>Exchange prices are checked every 15 minutes. Futures trade from Sunday afternoon to Friday afternoon, Mountain Time.</p>
+    <p>Want anything changed? Just let me know.</p>
+    <div class="foot"><a class="more" href="#about" id="note-more">Sources and market hours</a><span class="by" role="img" aria-label="Signed, Sean">Sean</span></div>
+  </aside>
+
+  <details class="about" id="about">
+    <summary><span>Sources and market hours</span><span class="s">Where each number comes from, how often it refreshes, when each market is open</span><span class="t" aria-hidden="true"></span></summary>
     <div class="about-body">
-      <p class="lead">Paul, this page tracks the materials you asked for. Here is where each number comes from, how often it refreshes and when each market is open.</p>
       <div class="about-cols">
         <div>
           <h3>Where the numbers come from</h3>
@@ -181,8 +202,6 @@
       </table>
       <p>Prices move only while a market is open. During the daily pause, on weekends and on exchange holidays, each card holds its last price, normally the official closing (settlement) price. Open "Source and checks" on any card to see the readings behind it and links to check it yourself.</p>
       <p class="fine">Trading hours are from CME Group, ICE, the London Metal Exchange and the BLS, read December 18, 2026 and converted to Mountain Time. London is normally seven hours ahead of Denver; for a few weeks each spring and fall, when the clocks change on different dates, the tin time shifts by an hour.</p>
-      <p class="lead">If you want a material added or removed, a different layout, or any change at all, just let me know.</p>
-      <div class="by" role="img" aria-label="Signed, Sean">Sean</div>
     </div>
   </details>
 
@@ -199,6 +218,7 @@
       <button type="button" id="refresh">Refresh now</button>
     </div>
   </div>
+  </div>
   <div id="live-result" role="status"></div>
 
   <main id="app"><div class="skeleton">Loading prices…</div></main>
@@ -213,8 +233,7 @@
 <script>
 (() => {
   const about = document.getElementById("about");
-  try { if (localStorage.getItem("rkr-prices-note") === "closed") about.open = false; } catch (e) {}
-  about.addEventListener("toggle", () => { try { localStorage.setItem("rkr-prices-note", about.open ? "open" : "closed"); } catch (e) {} });
+  document.getElementById("note-more").addEventListener("click", () => { about.open = true; });
 })();
 (() => {
   const TZ = "America/Denver";
@@ -333,6 +352,7 @@
     h += `<h3>Source</h3><p style="margin:0">${esc((i.sources || []).join("; "))}. ${esc(i.cadence || "")}</p>`;
     const links = (i.links && i.links.length) ? i.links : (i.reference ? [{ label: "Publisher", url: i.reference }] : []);
     if (links.length) h += `<h3>Check it yourself</h3><div class="links">` + links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("") + "</div>";
+    if (i.kind === "settlement" && links.some((l) => /cnbc\.com|finviz\.com/.test(l.url))) h += `<p class="chk-note">This card shows the official settlement price for the day. Some quote pages lead with the last trade after settlement, so their top number can differ slightly.</p>`;
     return h;
   }
 
