@@ -415,6 +415,13 @@ function buildFuture(f, tv, cnbc, fv, previous) {
     change: prev ? { abs: round(value - prev, 6), pct: round(((value - prev) / prev) * 100, 2) } : null,
     status, statusNote, curve,
     sources: ["CME Group exchange data via CNBC, TradingView and Finviz (10-minute delayed)"],
+    live: t && c ? { tv: t.ticker, cnbc: f.cnbc, chain: f.chain } : null,
+    links: [
+      c ? { label: "CNBC", url: `https://www.cnbc.com/quotes/${c.symbol}` } : null,
+      t ? { label: "TradingView", url: `https://www.tradingview.com/symbols/${t.ticker.replace(":", "-")}/` } : null,
+      c ? null : { label: "Finviz", url: `https://finviz.com/futures_charts.ashx?t=${f.fv}` },
+      { label: f.id === "brent" ? "ICE" : "CME Group", url: f.ref },
+    ].filter(Boolean),
   };
 }
 
@@ -463,6 +470,10 @@ function buildTin(rows, tvTin, previous, stored) {
       { label: "Per pound (computed, ÷ 2,204.62)", value: round(latest.cash / 2204.62, 2), decimals: 2 },
     ],
     status, statusNote,
+    links: [
+      { label: "Westmetall", url: "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Sn_cash" },
+      { label: "LME", url: "https://www.lme.com/en/metals/non-ferrous/lme-tin" },
+    ],
     sources: ["London Metal Exchange official settlement, as published daily by Westmetall"],
   };
   return { inst, series };
@@ -475,7 +486,8 @@ function buildIndex(def, points, previous) {
     reference: `https://data.bls.gov/timeseries/${def.series}`, checks: [],
   };
   if (!points || points.length < 2) {
-    if (previous && previous.value) return { inst: previous, series: null };
+    if (previous && previous.value)
+      return { inst: { ...previous, links: [{ label: "BLS", url: `https://data.bls.gov/timeseries/${def.series}` }] }, series: null };
     return { inst: { ...base, value: null, status: "unavailable", statusNote: "BLS did not return this series." }, series: null };
   }
   const [latest, prior] = points;
@@ -489,6 +501,7 @@ function buildIndex(def, points, previous) {
     preliminary: latest.preliminary,
     status: "official",
     statusNote: latest.preliminary ? "Preliminary. BLS may revise for up to four months." : "",
+    links: [{ label: "BLS", url: `https://data.bls.gov/timeseries/${def.series}` }],
     sources: [`U.S. Bureau of Labor Statistics, series ${def.series}`],
   };
   return { inst, series: points.map((p) => [p.date, p.value]).reverse() };
