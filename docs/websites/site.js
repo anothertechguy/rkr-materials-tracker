@@ -80,6 +80,11 @@
     var inner = [];
     for (i = 0; i < kids.length; i++) build(kids[i], scope, inner);
     for (i = 0; i < inner.length; i++) el.appendChild(inner[i]);
+    /* "Years in business" figures are worked out from the founding year, so they never go stale. */
+    if (el.hasAttribute('data-since')) {
+      var since = parseInt(el.getAttribute('data-since'), 10), years = new Date().getFullYear() - since;
+      if (since > 1800 && years > 0) el.textContent = String(years);
+    }
     out.push(el);
   }
   /* Update the live page to match a fresh render, touching only what changed. */
