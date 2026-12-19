@@ -358,5 +358,14 @@
   /* ------------------------------------------------------------------ */
   buildBar();
   applyPalette(currentIndex(), false);
+  /* If a picture fails to load (a dropped connection, say), ask for it again a few times. */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG') return;
+    var n = t.__tries || 0, src = t.getAttribute('src');
+    if (!src || n >= 3) return;
+    t.__tries = n + 1;
+    setTimeout(function () { if (t.getAttribute('src') === src) t.setAttribute('src', src); }, [800, 2500, 6000][n]);
+  }, true);
   window.RKR = { Page: Page, mount: mount, applyPalette: applyPalette };
 })();
