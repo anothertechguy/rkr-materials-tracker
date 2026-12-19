@@ -4,96 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Paul's AI Dashboard</title>
+<title>Paul's Dashboard</title>
 <link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&display=swap">
 <style>
   :root {
     --bg: #f4f6f9; --surface: #ffffff; --ink: #0f1c2e; --ink-2: #4a5a70; --ink-3: #6b7a8d;
     --line: #e3e8ef; --navy: #0c2949; --accent: #ed7407; --accent-ink: #b85600; --neutral-bg: #eef1f5;
-    --shadow: 0 1px 2px rgba(15,28,46,.06); --shadow-hover: 0 10px 28px rgba(15,28,46,.12);
+    --shadow: 0 1px 2px rgba(15,28,46,.06), 0 18px 44px rgba(15,28,46,.07); --shadow-hover: 0 12px 30px rgba(15,28,46,.14);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0b131f; --surface: #121d2c; --ink: #eef2f7; --ink-2: #b3c0d1; --ink-3: #8f9fb4;
       --line: #223145; --navy: #dfe8f3; --accent-ink: #ffa552; --neutral-bg: #1b2839;
-      --shadow: none; --shadow-hover: 0 10px 28px rgba(0,0,0,.45);
+      --shadow: none; --shadow-hover: 0 12px 30px rgba(0,0,0,.45);
     }
     .logo { filter: brightness(0) invert(1); }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 56px; }
-  header { display: flex; align-items: center; gap: 14px; padding: 22px 0 18px; border-bottom: 3px solid var(--accent); }
-  .logo { height: 44px; width: auto; display: block; }
-  .hello { padding: 44px 0 8px; }
-  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -.02em; margin: 0; color: var(--navy); font-weight: 750; }
-  .lede { margin: 10px 0 0; font-size: 18px; color: var(--ink-2); max-width: 620px; }
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
-  .tile { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 18px;
-    text-decoration: none; color: inherit; box-shadow: var(--shadow); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; min-height: 250px; }
-  .tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--accent); }
-  .tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--neutral-bg); display: flex; align-items: center; justify-content: center; color: var(--navy); }
-  .icon svg { width: 24px; height: 24px; }
-  .tile h2 { font-size: 20px; margin: 16px 0 4px; letter-spacing: -.01em; }
-  .tile p { margin: 0; color: var(--ink-2); font-size: 15px; }
-  .snap { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
-  .snap div { background: var(--neutral-bg); border-radius: 8px; padding: 6px 9px; }
-  .snap dt { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
-  .snap dd { margin: 0; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .snap-note { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
-  .go { margin-top: auto; padding-top: 16px; font-weight: 650; font-size: 14.5px; color: var(--accent-ink); }
-  footer { margin-top: 36px; font-size: 13px; color: var(--ink-3); }
-  @media (max-width: 900px) { .tiles { grid-template-columns: 1fr; } .tile { min-height: 0; } .hello { padding-top: 28px; } }
-  @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px 56px; }
+  nav.top { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; padding: 14px 0 0; border-bottom: 3px solid var(--accent); }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); font-weight: 650; font-size: 16px; padding-bottom: 12px; }
+  .logo { height: 34px; width: auto; display: block; }
+  .tabs { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
+  .tabs a { text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px; padding: 9px 14px 12px; border-radius: 8px 8px 0 0; transition: background .2s, color .2s; }
+  .tabs a:hover { color: var(--ink); background: var(--neutral-bg); }
+  .tabs .short { display: none; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  .letter { position: relative; max-width: 860px; margin: 34px auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: clamp(24px, 5vw, 52px) clamp(20px, 5vw, 56px) clamp(26px, 4vw, 44px); box-shadow: var(--shadow); }
+  .letter::before { content: ""; position: absolute; left: 0; top: 34px; bottom: 34px; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
+  h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 18px; color: var(--navy); font-weight: 750; }
+  .letter p { margin: 0 0 14px; font-size: 17.5px; color: var(--ink); max-width: 62ch; }
+  .letter p.soft { color: var(--ink-2); }
+  .hint { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 6px; padding: 7px 12px; border-radius: 999px; background: var(--neutral-bg); color: var(--ink-2); font-size: 14px; font-weight: 600; }
+  .hint svg { width: 16px; height: 16px; color: var(--accent-ink); }
+
+  .projects { list-style: none; margin: 22px 0 26px; padding: 0; display: grid; gap: 12px; }
+  .project { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surface); text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .project:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--accent); }
+  .num { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; background: var(--navy); color: var(--surface); display: grid; place-items: center; font-weight: 750; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .project h2 { margin: 0; font-size: 19px; letter-spacing: -.01em; color: var(--navy); }
+  .project .what { grid-column: 2; margin: 0; font-size: 15px; color: var(--ink-2); max-width: none; }
+  .go { grid-row: 1 / span 2; grid-column: 3; font-weight: 650; font-size: 14.5px; color: var(--accent-ink); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .go svg { width: 16px; height: 16px; transition: transform .2s ease; }
+  .project:hover .go svg { transform: translateX(4px); }
+  .extra { grid-column: 2 / -1; }
+  .snap { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .snap div { background: var(--neutral-bg); border-radius: 8px; padding: 5px 10px; display: flex; gap: 8px; align-items: baseline; }
+  .snap dt { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+  .snap dd { margin: 0; font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .snap-note { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+  .thumbs { display: flex; gap: 8px; margin-top: 10px; }
+  .thumbs span { flex: 1; max-width: 132px; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--neutral-bg); position: relative; }
+  .thumbs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .thumbs b { position: absolute; left: 5px; bottom: 5px; font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 5px; background: rgba(12,41,73,.88); color: #fff; }
+
+  .signoff { margin-top: 26px; display: flex; align-items: flex-end; gap: 14px; }
+  .dash { font-size: 30px; line-height: 1; color: var(--ink-3); padding-bottom: 16px; }
+  .sig { position: relative; display: inline-block; padding: 0 10px 6px 0; }
+  .sig span { display: block; font: 400 clamp(52px, 9vw, 68px)/1.15 "Nothing You Could Do", "Segoe Script", "Snell Roundhand", "Bradley Hand", "Brush Script MT", cursive; color: var(--navy); white-space: nowrap; }
+  .sig svg { position: absolute; left: -6px; right: -18px; bottom: -4px; width: calc(100% + 24px); height: 16px; overflow: visible; color: var(--accent); }
+  .sig path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  footer { max-width: 860px; margin: 22px auto 0; font-size: 13px; color: var(--ink-3); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .letter > * { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+    .letter > :nth-child(2) { animation-delay: .06s; } .letter > :nth-child(3) { animation-delay: .12s; } .letter > :nth-child(4) { animation-delay: .18s; }
+    .letter > :nth-child(5) { animation-delay: .24s; } .letter > :nth-child(6) { animation-delay: .3s; } .letter > :nth-child(7) { animation-delay: .36s; } .letter > :nth-child(8) { animation-delay: .42s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+    .sig span { animation: write 1.5s cubic-bezier(.6,.1,.3,1) 1s both; }
+    @keyframes write { from { clip-path: inset(-20% 100% -20% -10%); } to { clip-path: inset(-20% -10% -20% -10%); } }
+    .sig path { stroke-dasharray: 260; stroke-dashoffset: 260; animation: line .8s ease-out 2.3s forwards; }
+    @keyframes line { to { stroke-dashoffset: 0; } }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 12px 36px; }
+    .tabs { margin-left: 0; width: 100%; flex-wrap: nowrap; } .tabs a { padding: 8px 12px 10px; white-space: nowrap; } .tabs .long { display: none; } .tabs .short { display: inline; } .brand { padding-bottom: 4px; }
+    .letter { margin-top: 18px; border-radius: 14px; } .letter::before { top: 22px; bottom: 22px; }
+    .letter p { font-size: 16.5px; }
+    .project { grid-template-columns: 38px minmax(0, 1fr); padding: 14px; gap: 4px 12px; }
+    .num { width: 38px; height: 38px; font-size: 16px; grid-row: auto; }
+    .project .what { grid-column: 1 / -1; margin-top: 4px; }
+    .go { grid-row: auto; grid-column: 1 / -1; margin-top: 6px; }
+    .extra { grid-column: 1 / -1; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <img class="logo" src="assets/rkr-logo.png" alt="RKR, since 1959" width="130" height="44">
-  </header>
+  <nav class="top" aria-label="Dashboard">
+    <a class="brand" href="./" aria-current="page"><img class="logo" src="assets/rkr-logo.png" alt="RKR" width="101" height="34"><span>Paul's Dashboard</span></a>
+    <div class="tabs">
+      <a href="prices/"><span class="long">Material Prices</span><span class="short">Prices</span></a>
+      <a href="signature/"><span class="long">Email Signature</span><span class="short">Signature</span></a>
+      <a href="websites/"><span class="long">Website Concepts</span><span class="short">Websites</span></a>
+    </div>
+  </nav>
 
-  <section class="hello">
-    <h1>Paul's AI Dashboard</h1>
-    <p class="lede" id="lede">Your tools in one place.</p>
-  </section>
+  <main class="letter">
+    <h1>Paul,</h1>
+    <p>Thank you again for the opportunity.</p>
+    <p>Here are the three projects you assigned me. Click the three tabs at the top of this page to go through them, or use the cards below. Each one opens with a short note from me on what it is, how it works and what is still open.</p>
+    <div><span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>The three tabs are at the top of every page</span></div>
 
-  <main class="tiles">
-    <a class="tile" href="prices/">
-      <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/></svg></span>
-      <h2>Material Prices</h2>
-      <p>Copper, steel, tin, oil, scrap and resin. Checked against two sources every 15 minutes.</p>
-      <dl class="snap" id="snap" hidden></dl>
-      <div class="snap-note" id="snap-note" hidden></div>
-      <span class="go">Open prices →</span>
-    </a>
+    <ol class="projects">
+      <li><a class="project" href="prices/">
+        <span class="num" aria-hidden="true">1</span>
+        <h2>Material Prices</h2>
+        <p class="what">Copper, HRC steel, tin, oil, scrap and resin. Checked every 15 minutes, with the source and the checks shown behind each number.</p>
+        <span class="go">Open prices <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <div class="extra"><dl class="snap" id="snap" hidden></dl><div class="snap-note" id="snap-note" hidden></div></div>
+      </a></li>
+      <li><a class="project" href="signature/">
+        <span class="num" aria-hidden="true">2</span>
+        <h2>Email Signature</h2>
+        <p class="what">A builder for the RKR signature in Outlook, on a computer, tablet or phone. Share the link with the whole team.</p>
+        <span class="go">Open the builder <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></li>
+      <li><a class="project" href="websites/">
+        <span class="num" aria-hidden="true">3</span>
+        <h2>Website Concepts</h2>
+        <p class="what">Three mock-up designs for a new rkrnet.com. Each is a full site you can click through, with color options to try.</p>
+        <span class="go">See the three sites <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <div class="extra"><div class="thumbs" aria-hidden="true">
+          <span><img src="websites/previews/thumb-a.jpg" alt="" width="520" height="325" loading="lazy"><b>A</b></span>
+          <span><img src="websites/previews/thumb-b.jpg" alt="" width="520" height="325" loading="lazy"><b>B</b></span>
+          <span><img src="websites/previews/thumb-c.jpg" alt="" width="520" height="325" loading="lazy"><b>C</b></span>
+        </div></div>
+      </a></li>
+    </ol>
 
-    <a class="tile" href="signature/">
-      <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-      <h2>Email Signature</h2>
-      <p>Build the RKR signature in about a minute and paste it into Outlook. Send this link to anyone on the team.</p>
-      <span class="go">Open the signature builder →</span>
-    </a>
-
-    <a class="tile" href="https://claude.ai/artifact/SaxQg6BH5CoacbSVvMRJF1" target="_blank" rel="noopener">
-      <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 14h8"/></svg></span>
-      <h2>Website Concepts</h2>
-      <p>Three design directions for a new rkrnet.com: home, manufacturers, sales region, staff and contact. Opens in a new tab.</p>
-      <span class="go">View the concepts ↗</span>
-    </a>
+    <p>Nothing here is locked in. If you want anything changed, in any way, just let me know.</p>
+    <p>I hope you like what you see, and I'm looking forward to working together.</p>
+    <div class="signoff" role="img" aria-label="Signed, Sean">
+      <span class="dash" aria-hidden="true">&mdash;</span>
+      <span class="sig" aria-hidden="true"><span>Sean</span><svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M3 10 C 46 3, 96 13, 138 7 S 186 5, 197 9"/></svg></span>
+    </div>
   </main>
 
-  <footer>Built for RKR. Prices are for reference only.</footer>
+  <footer>Prepared for RKR. Prices are for reference only.</footer>
 </div>
 
 <script>
 (() => {
-  const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Denver", hour: "numeric", hour12: false })) % 24;
-  const part = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  document.getElementById("lede").textContent = part + ", Paul. Your tools in one place.";
-
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pick = [["copper", "Copper"], ["hrc", "HRC Steel"], ["tin", "Tin"], ["wti", "WTI Crude"]];
   fetch("data/latest.json?t=" + Date.now(), { cache: "no-store" })
@@ -108,7 +169,7 @@
       if (!cells) return;
       const snap = document.getElementById("snap"), note = document.getElementById("snap-note");
       snap.innerHTML = cells; snap.hidden = false;
-      note.textContent = "Checked " + new Date(d.generatedAt).toLocaleString("en-US", { timeZone: "America/Denver", weekday: "short", hour: "numeric", minute: "2-digit" }) + " MT";
+      note.textContent = "Last checked " + new Date(d.generatedAt).toLocaleString("en-US", { timeZone: "America/Denver", weekday: "short", hour: "numeric", minute: "2-digit" }) + " MT";
       note.hidden = false;
     })
     .catch(() => {});

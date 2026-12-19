@@ -3,13 +3,18 @@ name: Update prices
 # GitHub's cron scheduler is best-effort: on 2026-12-18 it fired once in three hours
 # for a 15-minute schedule. So this workflow does not depend on it for cadence.
 # One run loops for about five hours, updating every 15 minutes, then starts its
-# own successor. The hourly cron below is only a safety net that restarts the loop
-# if it ever stops; while a loop is running, a cron run exits in under three minutes.
+# own successor. The cron below is only a safety net that restarts the loop if it
+# ever stops; while a loop is running, a cron run exits in under three minutes.
+# It is asked for every 15 minutes because GitHub skips many scheduled runs.
 
 on:
   schedule:
-    - cron: "7 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+    inputs:
+      loop_minutes:
+        description: "Minutes this run keeps updating before it hands over (300 is normal; 0 runs one update and hands over)"
+        default: "300"
 
 permissions:
   contents: write
@@ -21,6 +26,7 @@ jobs:
     timeout-minutes: 345
     env:
       GH_TOKEN: ${{ github.token }}
+      LOOP_MINUTES: ${{ inputs.loop_minutes || '300' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,7 +51,9 @@ jobs:
         run: |
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
-          end=$(( $(date +%s) + 5 * 3600 ))
+          case "$LOOP_MINUTES" in ''|*[!0-9]*) LOOP_MINUTES=300 ;; esac
+          if [ "$LOOP_MINUTES" -gt 300 ]; then LOOP_MINUTES=300; fi
+          end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
           failures=0
           while :; do
             git pull -q --rebase || true

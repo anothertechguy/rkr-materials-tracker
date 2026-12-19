@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Material Prices · Paul's AI Dashboard</title>
+<title>Material Prices · Paul's Dashboard</title>
 <link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&display=swap">
 <style>
   :root {
     --bg: #f4f6f9; --surface: #ffffff; --ink: #0f1c2e; --ink-2: #4a5a70; --ink-3: #6b7a8d;
@@ -44,6 +47,26 @@
   .pill.good { background: var(--good-bg); color: var(--good); }
   .pill.warn { background: var(--warn-bg); color: var(--warn); }
   .pill.neutral { background: var(--neutral-bg); color: var(--ink-2); }
+  .about { position: relative; margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 0; border-top: 1px solid var(--line); }
+  .about::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
+  .about > summary { list-style: none; display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; padding: 13px 18px 13px 22px; font-size: 15px; color: var(--ink); font-weight: 700; border-radius: 12px; }
+  .about > summary::-webkit-details-marker { display: none; }
+  .about > summary .s { font-weight: 400; color: var(--ink-2); font-size: 13.5px; }
+  .about > summary .t { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--series); white-space: nowrap; }
+  .about > summary .t::after { content: "Show"; } .about[open] > summary .t::after { content: "Hide"; }
+  .about-body { padding: 0 22px 14px; font-size: 14.5px; color: var(--ink-2); }
+  .about-body p { margin: 0 0 10px; max-width: 92ch; }
+  .about-body p.lead { color: var(--ink); font-size: 15.5px; }
+  .about-body h3 { margin: 14px 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 700; }
+  .about-body ul { margin: 0 0 4px; padding-left: 18px; } .about-body li { margin-bottom: 3px; }
+  .about-body strong { color: var(--ink); font-weight: 650; }
+  .about-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  .hours { width: 100%; max-width: 860px; border-collapse: collapse; margin: 0 0 10px; }
+  .hours th { text-align: left; font-weight: 650; color: var(--ink); padding: 6px 16px 6px 0; vertical-align: top; white-space: nowrap; border-bottom: 1px solid var(--line); width: 1%; }
+  .hours td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .about-body .fine { font-size: 12.5px; color: var(--ink-3); }
+  .by { font: 400 32px/1.1 "Nothing You Could Do", "Segoe Script", "Snell Roundhand", "Bradley Hand", "Brush Script MT", cursive; color: var(--navy); }
+  .by::before { content: "\2014\00a0"; font: 400 19px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink-3); }
   .banner { display: none; margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-weight: 600; font-size: 14px; }
   .toolbar { display: flex; align-items: center; gap: 10px 16px; margin: 16px 0 4px; flex-wrap: wrap; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
   .toolbar .lbl { font-size: 13px; color: var(--ink-2); }
@@ -99,6 +122,8 @@
     .tabs { margin-left: 0; width: 100%; flex-wrap: nowrap; } .tabs a { padding: 8px 12px 10px; font-size: 14px; white-space: nowrap; } .tabs .long { display: none; } .tabs .short { display: inline; } .brand { padding-bottom: 4px; }
     .head-meta { margin-left: 0; text-align: left; width: 100%; } .value { font-size: 30px; }
     .refresh { margin-left: 0; width: 100%; justify-content: space-between; } .cadence { text-align: left; }
+    .about > summary { padding: 12px 14px 12px 18px; } .about-body { padding: 0 14px 12px 18px; } .about-cols { grid-template-columns: 1fr; }
+    .hours th { white-space: normal; width: 38%; padding-right: 10px; }
     .periods { gap: 4px; } .periods div { padding: 5px 6px; } .periods dd { font-size: 12.5px; }
   }
 </style>
@@ -106,11 +131,11 @@
 <body>
 <div class="wrap">
   <nav class="top" aria-label="Dashboard">
-    <a class="brand" href="../"><img class="logo" src="../assets/rkr-logo.png" alt="RKR" width="101" height="34"><span>Paul's AI Dashboard</span></a>
+    <a class="brand" href="../"><img class="logo" src="../assets/rkr-logo.png" alt="RKR" width="101" height="34"><span>Paul's Dashboard</span></a>
     <div class="tabs">
       <a href="../prices/" aria-current="page"><span class="long">Material Prices</span><span class="short">Prices</span></a>
       <a href="../signature/"><span class="long">Email Signature</span><span class="short">Signature</span></a>
-      <a href="https://claude.ai/artifact/SaxQg6BH5CoacbSVvMRJF1" target="_blank" rel="noopener"><span class="long">Website Concepts</span><span class="short">Website</span> ↗</a>
+      <a href="../websites/"><span class="long">Website Concepts</span><span class="short">Websites</span></a>
     </div>
   </nav>
 
@@ -122,6 +147,44 @@
     </div>
   </div>
   <div class="banner" id="banner" role="status"></div>
+
+  <details class="about" id="about" open>
+    <summary><span>A note on this page</span><span class="s">Sources, refresh times and market hours</span><span class="t" aria-hidden="true"></span></summary>
+    <div class="about-body">
+      <p class="lead">Paul, this page tracks the materials you asked for. Here is where each number comes from, how often it refreshes and when each market is open.</p>
+      <div class="about-cols">
+        <div>
+          <h3>Where the numbers come from</h3>
+          <ul>
+            <li><strong>Copper, HRC steel and WTI crude:</strong> CME Group futures.</li>
+            <li><strong>Brent crude:</strong> ICE futures.</li>
+            <li><strong>Tin:</strong> London Metal Exchange official cash settlement.</li>
+            <li><strong>Scrap and resin:</strong> U.S. Bureau of Labor Statistics price indexes.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>How often it refreshes</h3>
+          <ul>
+            <li>Copper, steel, tin and oil are checked <strong>every 15 minutes</strong>, day and night.</li>
+            <li>Exchange quotes run <strong>10 minutes behind</strong> the market.</li>
+            <li><strong>Refresh now</strong> re-reads copper, WTI and Brent on the spot.</li>
+            <li>Scrap and resin change once a month and are re-read a few times a day.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>When the markets are open, in Mountain Time</h3>
+      <table class="hours">
+        <tr><th scope="row">Copper, HRC steel, WTI crude</th><td>Sunday 4:00 PM to Friday 3:00 PM, with a one-hour pause each day at 3:00 PM.</td></tr>
+        <tr><th scope="row">Brent crude</th><td>Sunday 4:00 PM to Friday 4:00 PM, with a pause from 4:00 to 6:00 PM Monday to Thursday.</td></tr>
+        <tr><th scope="row">Tin</th><td>One official price each London business day, set between 5:30 and 6:25 AM.</td></tr>
+        <tr><th scope="row">Scrap and resin</th><td>One new figure a month, released mid-month at 6:30 AM.</td></tr>
+      </table>
+      <p>Prices move only while a market is open. During the daily pause, on weekends and on exchange holidays, each card holds its last price, normally the official closing (settlement) price. Open "Source and checks" on any card to see the readings behind it and links to check it yourself.</p>
+      <p class="fine">Trading hours are from CME Group, ICE, the London Metal Exchange and the BLS, read December 18, 2026 and converted to Mountain Time. London is normally seven hours ahead of Denver; for a few weeks each spring and fall, when the clocks change on different dates, the tin time shifts by an hour.</p>
+      <p class="lead">If you want a material added or removed, a different layout, or any change at all, just let me know.</p>
+      <div class="by" role="img" aria-label="Signed, Sean">Sean</div>
+    </div>
+  </details>
 
   <div class="toolbar">
     <span class="lbl" id="range-label">Chart range</span>
@@ -148,6 +211,11 @@
 </div>
 
 <script>
+(() => {
+  const about = document.getElementById("about");
+  try { if (localStorage.getItem("rkr-prices-note") === "closed") about.open = false; } catch (e) {}
+  about.addEventListener("toggle", () => { try { localStorage.setItem("rkr-prices-note", about.open ? "open" : "closed"); } catch (e) {} });
+})();
 (() => {
   const TZ = "America/Denver";
   const STALE_MS = 90 * 60 * 1000;

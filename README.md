@@ -1,14 +1,13 @@
-# Paul's AI Dashboard (RKR)
+# Paul's Dashboard (RKR)
 
-Static site, no server, no database, no paid services. Three pages under `docs/`:
+Static site, no server, no database, no paid services. Four pages under `docs/`:
 
 | Page | Address | What it is |
 |---|---|---|
-| Home | `/` | Paul's AI Dashboard: links to everything below |
+| Home | `/` | A letter to Paul with links to the three projects below |
 | Material Prices | `/prices/` | The materials RKR's manufacturers price against |
 | Email Signature | `/signature/` | Fill-in builder for the RKR Outlook signature; shareable with all staff |
-
-The home page also links to the website design concepts, which live on claude.ai and open only for people that artifact is shared with.
+| Website Concepts | `/websites/` | Three mock-up designs for a new rkrnet.com: `/websites/a/`, `/websites/b/`, `/websites/c/`, five pages each |
 
 ## What it shows
 
@@ -25,7 +24,7 @@ PVC and ABS by grade have no public price. Add licensed or supplier prices to `d
 
 ## How it stays correct
 
-`scripts/fetch.mjs` runs every 15 minutes (`.github/workflows/update.yml`) and writes `docs/data/latest.json` and `docs/data/history.json`. The workflow is a loop that restarts itself about every five hours; an hourly cron is only a safety net, because GitHub's cron scheduler proved unreliable (one run in three hours on 2026-12-18).
+`scripts/fetch.mjs` runs every 15 minutes (`.github/workflows/update.yml`) and writes `docs/data/latest.json` and `docs/data/history.json`. The workflow is a loop that restarts itself about every five hours; a cron every 15 minutes is only a safety net that restarts the loop if it ever stops, because GitHub's cron scheduler proved unreliable (one run in three hours on 2026-12-18). To test the hand-over, start a run with `loop_minutes` set to 0: it does one update and starts its successor.
 
 - A futures price is marked **Verified** only when two independent feeds agree: to the tick for settlements, within 1% for delayed last trades.
 - If feeds disagree, the card is **Held** at its last verified value and says why.
@@ -41,6 +40,10 @@ Run `node scripts/selftest.mjs` to prove the hold and outage behaviour against l
 ## Email signature
 
 `docs/signature/index.html` builds a table-based, inline-styled signature and copies it as rich text for Outlook, plus a text-only version for Outlook's phone apps. Brand details (logo, colors, social links, default office numbers) are in the `BRAND` object and the form defaults at the top of that file. The logo in every signature loads from `docs/assets/rkr-logo-signature.png` on this site, so that file must stay published at the same address.
+
+## Website concepts
+
+Each concept is a five-page static site (home, manufacturers, sales region, staff, contact). `docs/websites/site.js` renders the pages and adds the color bar, the compact navigation and the scroll effects; `docs/websites/site.css` styles them. Each site's color sets are in its `palette.js` (five per site, the first is the original design). A visitor's color choice is kept in their browser and follows them from page to page. Images and the warehouse video are in `docs/websites/assets/`. The mock-ups are marked `noindex` so search engines leave them alone.
 
 ## Run locally
 
