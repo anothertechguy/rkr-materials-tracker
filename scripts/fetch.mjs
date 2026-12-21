@@ -100,6 +100,14 @@ const FUTURES = [
     ref: "https://www.cmegroup.com/markets/metals/base/copper.html",
   },
   {
+    // Finviz follows a different aluminum contract month than the other two feeds,
+    // so it is left out here (fv: null). The contract trades thinly, so the browser's
+    // live re-read is off too (noLive); the 15-minute update still checks both feeds.
+    id: "aluminum", name: "Aluminum", sub: "COMEX aluminum futures", group: "Metals",
+    tv: "COMEX:ALI", cnbc: "@AL", fv: null, unit: "USD / metric ton", decimals: 2, chain: 4, noLive: true,
+    ref: "https://www.cmegroup.com/markets/metals/base/aluminum.html",
+  },
+  {
     id: "hrc", name: "HRC Steel", sub: "U.S. Midwest hot-rolled coil futures (CRU)", group: "Metals",
     tv: "COMEX:HRC", cnbc: "@HRC", fv: "HRC", unit: "USD / short ton", decimals: 0, chain: 4,
     ref: "https://www.cmegroup.com/markets/metals/ferrous/hrc-steel.html",
@@ -180,7 +188,7 @@ async function fetchCnbc() {
 async function fetchFinviz() {
   const out = {};
   await Promise.all(
-    FUTURES.map(async (f) => {
+    FUTURES.filter((f) => f.fv).map(async (f) => {
       try {
         const d = JSON.parse(
           await request(
@@ -353,7 +361,7 @@ function buildFuture(f, tv, cnbc, fv, previous) {
       checks.push({ label: `Settlement, ${contractLabel(key)} contract`, a: ["CNBC", c.settle], b: ["TradingView", t.close], pass: true });
       status = "verified";
     } else {
-      value = c.last; kind = "last"; asOf = (c.lastTime || "").slice(0, 10) || t.tradeDate; asOfTime = c.lastTime; prev = c.prev;
+      value = c.last; kind = "last"; asOf = (c.lastTime || "").slice(0, 10) || t.tradeDate; asOfTime = c.lastTime && c.lastTime.includes("T") ? c.lastTime : null; prev = c.prev;
       const pass = value !== null && rel(value, t.close) <= LIVE_TOLERANCE;
       checks.push({ label: `Last trade, ${contractLabel(key)} contract`, a: ["CNBC", c.last], b: ["TradingView", t.close], pass });
       if (!pass) return hold(`Feeds disagree on the ${contractLabel(key)} contract: ${c.last} vs ${t.close}.`);
@@ -414,12 +422,12 @@ function buildFuture(f, tv, cnbc, fv, previous) {
     prev: prev === null ? null : round(prev, 6),
     change: prev ? { abs: round(value - prev, 6), pct: round(((value - prev) / prev) * 100, 2) } : null,
     status, statusNote, curve,
-    sources: [`${f.id === "brent" ? "ICE" : "CME Group"} exchange data via CNBC, TradingView and Finviz (10-minute delayed)`],
-    live: t && c ? { tv: t.ticker, cnbc: f.cnbc, chain: f.chain } : null,
+    sources: [`${f.id === "brent" ? "ICE" : "CME Group"} exchange data via ${f.fv ? "CNBC, TradingView and Finviz" : "CNBC and TradingView"} (10-minute delayed)`],
+    live: t && c && !f.noLive ? { tv: t.ticker, cnbc: f.cnbc, chain: f.chain } : null,
     links: [
       c ? { label: "CNBC", url: `https://www.cnbc.com/quotes/${c.symbol}` } : null,
       t ? { label: "TradingView", url: `https://www.tradingview.com/symbols/${t.ticker.replace(":", "-")}/` } : null,
-      c ? null : { label: "Finviz", url: `https://finviz.com/futures_charts.ashx?t=${f.fv}` },
+      c || !f.fv ? null : { label: "Finviz", url: `https://finviz.com/futures_charts.ashx?t=${f.fv}` },
       { label: f.id === "brent" ? "ICE" : "CME Group", url: f.ref },
     ].filter(Boolean),
   };
@@ -564,7 +572,7 @@ async function main() {
     process.exit(1);
   }
 
-  const order = ["copper", "hrc", "tin", "wti", "brent", "scrap_ferrous", "scrap_copper", "resin"];
+  const order = ["copper", "aluminum", "hrc", "tin", "wti", "brent", "scrap_ferrous", "scrap_copper", "resin"];
   instruments.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 
   const latest = {

@@ -20,12 +20,18 @@ execFileSync("node", [path.join(root, "scripts/fetch.mjs")], { stdio: "ignore" }
 const good = read();
 const keepLatest = fs.readFileSync(latest), keepHistory = fs.readFileSync(history);
 check("baseline: copper verified", get(good, "copper").status === "verified", `${get(good, "copper").value}`);
+check("baseline: aluminum verified", get(good, "aluminum").status === "verified", `${get(good, "aluminum").value}`);
 
 run({ RKR_TEST_SKEW: "COMEX:HG" });
 const skewed = read();
 check("skewed copper feed -> card is held", get(skewed, "copper").status === "held", get(skewed, "copper").statusNote);
 check("held card keeps the last verified value", get(skewed, "copper").value === get(good, "copper").value, `${get(skewed, "copper").value}`);
 check("other cards unaffected", get(skewed, "wti").status === "verified" && get(skewed, "wti").value === get(good, "wti").value);
+
+fs.writeFileSync(latest, keepLatest); fs.writeFileSync(history, keepHistory);
+run({ RKR_TEST_SKEW: "COMEX:ALI" });
+check("skewed aluminum feed -> card is held", get(read(), "aluminum").status === "held", get(read(), "aluminum").statusNote);
+check("held aluminum keeps the last verified value", get(read(), "aluminum").value === get(good, "aluminum").value, `${get(read(), "aluminum").value}`);
 
 run({ RKR_TEST_SKEW: "COMEX:HRC" });
 check("skewed steel feed -> card is held", get(read(), "hrc").status === "held", get(read(), "hrc").statusNote);

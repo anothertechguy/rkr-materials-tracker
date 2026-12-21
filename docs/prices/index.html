@@ -181,7 +181,7 @@
         <div>
           <h3>Where the numbers come from</h3>
           <ul>
-            <li><strong>Copper, HRC steel and WTI crude:</strong> CME Group futures.</li>
+            <li><strong>Copper, aluminum, HRC steel and WTI crude:</strong> CME Group futures.</li>
             <li><strong>Brent crude:</strong> ICE futures.</li>
             <li><strong>Tin:</strong> London Metal Exchange official cash settlement.</li>
             <li><strong>Scrap and resin:</strong> U.S. Bureau of Labor Statistics price indexes.</li>
@@ -190,7 +190,7 @@
         <div>
           <h3>How often it refreshes</h3>
           <ul>
-            <li>Copper, steel, tin and oil are checked <strong>every 15 minutes</strong>, day and night.</li>
+            <li>Copper, aluminum, steel, tin and oil are checked <strong>every 15 minutes</strong>, day and night.</li>
             <li>Exchange quotes run <strong>10 minutes behind</strong> the market.</li>
             <li><strong>Refresh now</strong> re-reads copper, WTI and Brent on the spot.</li>
             <li>Scrap and resin change once a month and are re-read a few times a day.</li>
@@ -199,7 +199,7 @@
       </div>
       <h3>When the markets are open, in Mountain Time</h3>
       <table class="hours">
-        <tr><th scope="row">Copper, HRC steel, WTI crude</th><td>Sunday 4:00 PM to Friday 3:00 PM, with a one-hour pause each day at 3:00 PM.</td></tr>
+        <tr><th scope="row">Copper, aluminum, HRC steel, WTI crude</th><td>Sunday 4:00 PM to Friday 3:00 PM, with a one-hour pause each day at 3:00 PM.</td></tr>
         <tr><th scope="row">Brent crude</th><td>Sunday 4:00 PM to Friday 4:00 PM, with a pause from 4:00 to 6:00 PM Monday to Thursday.</td></tr>
         <tr><th scope="row">Tin</th><td>One official price each London business day, set between 5:30 and 6:25 AM.</td></tr>
         <tr><th scope="row">Scrap and resin</th><td>One new figure a month, released mid-month at 6:30 AM.</td></tr>
@@ -228,7 +228,7 @@
   <main id="app"><div class="skeleton">Loading prices…</div></main>
 
   <footer>
-    <p><strong>How to read this page.</strong> Futures prices come from the exchanges (CME Group for copper, steel and WTI; ICE for Brent) and are delayed 10 minutes while markets are trading. After the close each card shows the official settlement. Tin is the London Metal Exchange official cash settlement, set once per London business day. Scrap and resin figures are official U.S. Bureau of Labor Statistics indexes, published monthly.</p>
+    <p><strong>How to read this page.</strong> Futures prices come from the exchanges (CME Group for copper, aluminum, steel and WTI; ICE for Brent) and are delayed 10 minutes while markets are trading. After the close each card shows the official settlement. Tin is the London Metal Exchange official cash settlement, set once per London business day. Scrap and resin figures are official U.S. Bureau of Labor Statistics indexes, published monthly.</p>
     <p><strong>How prices are checked.</strong> Every 15 minutes each futures price is read from two independent feeds and published only when they agree. If they disagree, the card keeps its last verified value and says so. <strong>Refresh now</strong> repeats that two-feed read on the spot, from your browser. Open "Source and checks" on any card to see both numbers and links to check them yourself. Nothing on this page is estimated.</p>
     <p>Period changes (1 week, 1 month, 3 months, YTD) compare the nearest-month contract then and now, the convention used by exchanges and financial data sites. For reference only; not for trading.</p>
   </footer>
@@ -385,7 +385,8 @@
 
   // Notes to the reviewer about what each card covers. They come off at launch.
   const CARD_NOTES = {
-    copper: "<b>COMEX is the exchange,</b> CME Group's metals market. I tracked its copper contract because copper drives plumbing and heating costs. COMEX also lists aluminum, gold and silver. If you want any of them, I'll add them.",
+    copper: "<b>COMEX is the exchange,</b> CME Group's metals market. I track its copper and aluminum contracts because those two drive plumbing and heating costs. COMEX also lists gold and silver. If you want them, I'll add them.",
+    aluminum: "<b>COMEX aluminum trades lightly,</b> so this price can sit still for hours and often shows the last official settlement. The card follows the most actively traded contract month. The chart starts today and fills in day by day.",
     scrap_ferrous: "<b>All iron and steel scrap combined,</b> as one national index. It is an index, not a dollars-per-ton price, and it changes once a month. Heavy melting, shredded and stainless scrap each have their own index. Tell me which grades matter and I'll break them out.",
     scrap_copper: "<b>No. 1 copper, No. 2 copper and brass scrap combined,</b> as one index. Each is also published on its own, and so is aluminum scrap. Easy to add.",
     resin: "<b>Not a PVC or ABS price.</b> This index covers all thermoplastic resins together: polyethylene, polypropylene, PVC, ABS and others. It shows where resin costs are heading. See the next card for PVC and ABS.",

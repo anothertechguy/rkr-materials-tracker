@@ -14,6 +14,7 @@ Static site, no server, no database, no paid services. Four pages under `docs/`:
 | Card | What the number is | Updates | Checked against |
 |---|---|---|---|
 | Copper | COMEX copper futures, front month, USD/lb | every 15 min, 10-min delayed | CNBC = TradingView, exact at settlement; Finviz as third |
+| Aluminum | COMEX aluminum futures, most active month, USD/metric ton | every 15 min, 10-min delayed | CNBC = TradingView, exact at settlement (Finviz follows a different month, not used) |
 | HRC Steel | CME U.S. Midwest HRC (CRU) futures, nearest month, USD/short ton | every 15 min, 10-min delayed | TradingView; feed proven on a month CNBC also carries; Finviz prior settlement exact |
 | Tin | LME official cash settlement, USD/tonne | once per London business day | Westmetall table vs. LME screen price (5% band) |
 | Crude Oil (WTI, Brent) | NYMEX / ICE futures, front month, USD/barrel | every 15 min, 10-min delayed | CNBC = TradingView, exact at settlement; Finviz as third |
