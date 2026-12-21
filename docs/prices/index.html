@@ -50,9 +50,9 @@
   .about { --ink: #241C02; --ink-2: #3A2E06; --ink-3: #6B5A12; --line: rgba(58,46,6,.2); --series: #5A3D00; position: relative; margin: 20px 4px 0 2px; background: linear-gradient(178deg, #FFF7B8 0%, #FDE77A 100%); color: #3A2E06; border: 0; border-radius: 2px 2px 3px 14px / 2px 2px 3px 22px; box-shadow: 0 1px 1px rgba(0,0,0,.14), 0 14px 20px -14px rgba(0,0,0,.5); padding: 0; transform: rotate(-.25deg); }
   .about::before { content: ""; position: absolute; top: -9px; left: 56px; width: 96px; height: 20px; transform: rotate(-1.6deg); background: rgba(233,227,204,.78); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
   .about-body p.launch { margin: 0 0 4px; font-size: 13.5px; font-style: italic; color: #5A4A0C; }
-  .about > summary { list-style: none; display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; padding: 13px 18px 13px 22px; font-size: 15px; color: var(--ink); font-weight: 700; border-radius: 12px; }
+  .about > summary { list-style: none; display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: nowrap; padding: 13px 18px 13px 22px; font-size: 15px; color: var(--ink); font-weight: 700; border-radius: 12px; }
   .about > summary::-webkit-details-marker { display: none; }
-  .about > summary .s { font-weight: 400; color: var(--ink-2); font-size: 13.5px; }
+  .about > summary .s { font-weight: 400; color: var(--ink-2); font-size: 13.5px; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .about > summary .t { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--series); white-space: nowrap; }
   .about > summary .t::after { content: "Show"; } .about[open] > summary .t::after { content: "Hide"; }
   .about-body { padding: 0 22px 14px; font-size: 14.5px; color: var(--ink-2); }
@@ -64,10 +64,21 @@
   .top { display: grid; grid-template-columns: minmax(0, 1fr); }
   .top > * { min-width: 0; }
   @media (min-width: 981px) {
-    .top { grid-template-columns: minmax(0, 1fr) 356px; grid-template-rows: auto auto auto 1fr; column-gap: 30px; align-items: start; }
+    .top { grid-template-columns: minmax(0, 1fr) 356px; grid-template-rows: auto auto auto auto 1fr; column-gap: 30px; align-items: start; }
     .top > * { grid-column: 1; }
-    .top > .sticky { grid-column: 2; grid-row: 1 / span 4; margin: 16px 6px 0 0; }
+    .top > .sticky { grid-column: 2; grid-row: 1 / span 5; margin: 16px 6px 0 0; }
+    .top > .sticky.wide { grid-column: 1; grid-row: auto; margin: 22px 4px 4px 2px; }
   }
+  .sticky.wide { max-width: none; width: auto; margin: 22px 4px 6px 2px; padding: 26px 24px 8px; transform: rotate(-.3deg); }
+  .sticky.wide::before { left: 64px; }
+  .sticky.wide h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: #6B5A12; font-weight: 700; }
+  .sticky.wide p { margin: 0 0 10px; max-width: 86ch; }
+  .sticky.wide ol { margin: 0; padding: 0 0 0 20px; }
+  .sticky.wide li { margin: 0 0 8px; padding-left: 2px; break-inside: avoid; }
+  .sticky.wide li b { font-weight: 650; color: #241C02; }
+  .sticky.wide .foot { display: flex; justify-content: flex-end; margin-top: -4px; }
+  @media (min-width: 761px) { .sticky.wide ol { columns: 2; column-gap: 34px; } }
+  .pnote { margin: 6px 0 0; font-size: 11.5px; color: var(--ink-3); }
   .cnote { position: relative; margin: 14px 0 2px; padding: 10px 12px 9px; background: linear-gradient(178deg, #FFF7B8 0%, #FDE77A 100%); color: #3A2E06; font-size: 13px; line-height: 1.45; border-radius: 2px 2px 3px 10px / 2px 2px 3px 16px; box-shadow: 0 1px 1px rgba(0,0,0,.14), 0 8px 12px -9px rgba(0,0,0,.45); transform: rotate(-.35deg); }
   .cnote b { font-weight: 650; color: #241C02; }
   .chk-note { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); }
@@ -173,6 +184,22 @@
     <div class="foot"><a class="more" href="#about" id="note-more">Sources and market hours</a><span class="by" role="img" aria-label="Signed, Sean">Sean</span></div>
   </aside>
 
+  <aside class="sticky wide" id="questions" aria-label="Questions to confirm, from Sean">
+    <h2>Questions to confirm</h2>
+    <p>Metals pricing is fairly new to me. I dug up what I could, and where your email left room I made a call and listed it here. If anything is off, tell me what's wrong and what should be showing, and I'll go in and fix it for good. That's part of the process.</p>
+    <ol>
+      <li><b>COMEX.</b> COMEX is an exchange, not a single price. I'm showing its copper and aluminum. Are those the two you meant?</li>
+      <li><b>Contract month.</b> Each futures card shows one contract month, named on the card. Is that the month you watch, or do you want a different one?</li>
+      <li><b>HRC.</b> This is the CME Midwest hot-rolled coil contract, in dollars per short ton. Is that the steel price you follow?</li>
+      <li><b>Tin.</b> I used the London Metal Exchange official daily price, in dollars per metric ton. Is that the right one?</li>
+      <li><b>Oil.</b> I show both WTI and Brent. Do you want both, or just one?</li>
+      <li><b>Scrap metal.</b> The free figures are monthly government indexes, not dollars per ton: one for all iron and steel scrap, one for copper and brass scrap. Which grades matter, and do you need a dollar price?</li>
+      <li><b>PVC and ABS resin.</b> I found no free U.S. price for either. The resin card is a government index for all thermoplastic resins together. Do you have a supplier price sheet or a subscription I can connect?</li>
+      <li><b>Speed.</b> Exchange prices run 10 minutes behind and are checked every 15 minutes. Is that fast enough?</li>
+    </ol>
+    <div class="foot"><span class="by" role="img" aria-label="Signed, Sean">Sean</span></div>
+  </aside>
+
   <details class="about" id="about">
     <summary><span>Sources and market hours</span><span class="s">Where each number comes from, how often it refreshes, when each market is open</span><span class="t" aria-hidden="true"></span></summary>
     <div class="about-body">
@@ -228,7 +255,7 @@
   <main id="app"><div class="skeleton">Loading prices…</div></main>
 
   <footer>
-    <p><strong>How to read this page.</strong> Futures prices come from the exchanges (CME Group for copper, aluminum, steel and WTI; ICE for Brent) and are delayed 10 minutes while markets are trading. After the close each card shows the official settlement. Tin is the London Metal Exchange official cash settlement, set once per London business day. Scrap and resin figures are official U.S. Bureau of Labor Statistics indexes, published monthly.</p>
+    <p><strong>How to read this page.</strong> Futures prices come from the exchanges (CME Group for copper, aluminum, steel and WTI; ICE for Brent) and are delayed 10 minutes while markets are trading. After the close each card shows the official settlement. Tin is the London Metal Exchange official cash settlement, set once per London business day. Scrap and resin figures are official U.S. Bureau of Labor Statistics indexes, published monthly. Week, month and year changes on futures cards are measured from the front-month price on that date. Other sites join contract months differently, so their figures can differ by a few points.</p>
     <p><strong>How prices are checked.</strong> Every 15 minutes each futures price is read from two independent feeds and published only when they agree. If they disagree, the card keeps its last verified value and says so. <strong>Refresh now</strong> repeats that two-feed read on the spot, from your browser. Open "Source and checks" on any card to see both numbers and links to check them yourself. Nothing on this page is estimated.</p>
     <p>Period changes (1 week, 1 month, 3 months, YTD) compare the nearest-month contract then and now, the convention used by exchanges and financial data sites. For reference only; not for trading.</p>
   </footer>
@@ -292,7 +319,7 @@
   function asOf(i) {
     if (i.kind === "index") return monthLabel(i.asOf) + (i.preliminary ? " (preliminary)" : "");
     if (i.kind === "last" && i.asOfTime) return "Last trade " + stamp(i.asOfTime) + ", delayed 10 min";
-    if (i.kind === "last") return "Last trade " + dayLabel(i.asOf) + ", delayed 10 min";
+    if (i.kind === "last") return i.liveRead ? "Last trade, delayed 10 min" : "Last trade, read " + stamp(state.latest.generatedAt) + ", delayed 10 min";
     return (i.id === "tin" ? "LME settlement " : "Settled ") + dayLabel(i.asOf);
   }
 
@@ -334,7 +361,7 @@
     const defs = i.kind === "index" ? [["1 year", p.y1]] : [["1 week", p.w1], ["1 month", p.m1], ["3 months", p.m3], ["YTD", p.ytd]];
     const cells = defs.filter((x) => x[1]).map(([label, v]) =>
       `<div title="From ${esc(money(i, v.base))} on ${esc(shortDate(v.from))}"><dt>${label}</dt><dd>${arrow(v.pct)} ${signed(v.pct, 1)}%</dd></div>`);
-    return cells.length ? `<dl class="periods">${cells.join("")}</dl>` : "";
+    return cells.length ? `<dl class="periods">${cells.join("")}</dl>` + (i.contract ? '<p class="pnote">Each change is measured from the front-month price on that date.</p>' : "") : "";
   }
 
   function detail(i) {
@@ -385,11 +412,11 @@
 
   // Notes to the reviewer about what each card covers. They come off at launch.
   const CARD_NOTES = {
-    copper: "<b>COMEX is the exchange,</b> CME Group's metals market. I track its copper and aluminum contracts because those two drive plumbing and heating costs. COMEX also lists gold and silver. If you want them, I'll add them.",
-    aluminum: "<b>COMEX aluminum trades lightly,</b> so this price can sit still for hours and often shows the last official settlement. The card follows the most actively traded contract month. The chart starts today and fills in day by day.",
-    scrap_ferrous: "<b>All iron and steel scrap combined,</b> as one national index. It is an index, not a dollars-per-ton price, and it changes once a month. Heavy melting, shredded and stainless scrap each have their own index. Tell me which grades matter and I'll break them out.",
-    scrap_copper: "<b>No. 1 copper, No. 2 copper and brass scrap combined,</b> as one index. Each is also published on its own, and so is aluminum scrap. Easy to add.",
-    resin: "<b>Not a PVC or ABS price.</b> This index covers all thermoplastic resins together: polyethylene, polypropylene, PVC, ABS and others. It shows where resin costs are heading. See the next card for PVC and ABS.",
+    copper: "<b>COMEX is the exchange.</b> I track its copper and aluminum because they drive plumbing and heating costs. Gold and silver can be added.",
+    aluminum: "<b>Trades lightly,</b> so this price can sit still for hours and often shows the last official settlement. The chart starts today and fills in day by day.",
+    scrap_ferrous: "<b>All iron and steel scrap combined,</b> as one national index. Not a dollars-per-ton price. Single grades can be broken out.",
+    scrap_copper: "<b>No. 1 copper, No. 2 copper and brass scrap combined,</b> as one index. Each can be shown on its own.",
+    resin: "<b>Not a PVC or ABS price.</b> All thermoplastic resins together: polyethylene, polypropylene, PVC, ABS and others.",
   };
   const cardNote = (id) => (CARD_NOTES[id] ? `<p class="cnote">${CARD_NOTES[id]}</p>` : "");
 
@@ -525,7 +552,7 @@
           prev: t.changeAbs == null ? null : t.close - t.changeAbs, a: ["CNBC", settle], b: ["TradingView", t.close] };
         confirmed++;
       } else if (last != null && last > 0 && rel(last, t.close) <= LIVE_TOLERANCE) {
-        live[i.id] = { ok: true, label: "Last trade, " + label, kind: "last", value: last, asOf: (c.last_time || "").slice(0, 10) || i.asOf, asOfTime: c.last_time || null,
+        live[i.id] = { ok: true, label: "Last trade, " + label, kind: "last", value: last, asOf: (c.last_time || "").slice(0, 10) || i.asOf, asOfTime: c.last_time && c.last_time.includes("T") ? c.last_time : null,
           prev: prevClose, a: ["CNBC", last], b: ["TradingView", t.close] };
         confirmed++;
       } else {
