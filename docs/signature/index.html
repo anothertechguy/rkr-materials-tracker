@@ -56,6 +56,8 @@
   input:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .preview { border: 1px dashed #b8c4d2; border-radius: 10px; padding: 22px 18px; background: #fff; overflow-x: auto; }
   .preview.dark { background: #1f1f1f; }
+  /* Preview only: on screens that are nearly wide enough, keep the signature on its full-width lines and scale it a little. Not part of what is copied. */
+  .preview.natural > table { width: max-content; }
   .fit-note { margin-top: 6px; font-size: 12.5px; color: var(--ink-2, #4a5a70); }
   /* Touch screens: no zoom-in when the code box is tapped, and rows tall enough for a thumb. */
   @media (pointer: coarse) {
@@ -182,14 +184,15 @@
 (() => {
   // One place to change the brand details for everyone.
   const BRAND = {
-    // White-background logo so it stays visible when a recipient reads mail in dark mode.
+    // RKR's official "Since 1959" logo file, saved at three times its display size so it stays sharp.
+    // White background so it stays visible when a recipient reads mail in dark mode.
     // Always a public https address, so a signature never points at a file on someone's computer.
     logo: location.protocol === "https:"
-      ? new URL("../assets/rkr-logo-signature.png", location.href).href
-      : "https://anothertechguy.github.io/rkr-materials-tracker/assets/rkr-logo-signature.png",
-    logoWidth: 150, logoHeight: 51,
+      ? new URL("../assets/rkr-logo-since1959.png", location.href).href
+      : "https://anothertechguy.github.io/rkr-materials-tracker/assets/rkr-logo-since1959.png",
+    logoWidth: 213, logoHeight: 60,
     site: "https://rkrnet.com/", siteLabel: "www.RKRnet.com",
-    navy: "#0c2949", orange: "#ed7407", gray: "#4a5a70",
+    navy: "#0c2949", orange: "#ed7407", gray: "#4a5a70", label: "#0e2841",
     social: [["Facebook", "https://www.facebook.com/RKRPlumbingReps"], ["LinkedIn", "https://www.linkedin.com/company/rkr-rockies/"], ["Instagram", "https://www.instagram.com/rkr_rockies/"]],
   };
   const $ = (id) => document.getElementById(id);
@@ -233,7 +236,7 @@
     rows.push(row(`<strong>${esc(name)}</strong>${cred ? `, ${esc(cred)}` : ""}`, `font-size:16px;line-height:20px;color:${B.navy};font-weight:bold;padding:0 0 2px 0;`));
     if (title) rows.push(row(esc(title), `font-size:13px;line-height:18px;color:${B.gray};padding:0 0 6px 0;`));
     else rows.push(row("&nbsp;", "font-size:4px;line-height:4px;padding:0;"));
-    if (phones.length) rows.push(row(phones.map(([l, p]) => `<span style="white-space:nowrap;"><span style="color:${B.gray};">${l}:</span> ${p.href ? link(p.href, p.text, B.navy) : esc(p.text)}</span>`).join(sep), `font-size:13px;line-height:19px;color:${B.navy};`));
+    if (phones.length) rows.push(row(phones.map(([l, p]) => `<span style="white-space:nowrap;"><b style="font-weight:bold;color:${B.label};"><span style="font-weight:bold;color:${B.label};">${l}:</span></b> ${p.href ? link(p.href, p.text, B.navy) : esc(p.text)}</span>`).join(sep), `font-size:13px;line-height:19px;color:${B.navy};`));
     const web = [email ? link("mailto:" + email, email, B.navy) : "", link(B.site, B.siteLabel, B.navy)].filter(Boolean).join(sep);
     rows.push(row(web, `font-size:13px;line-height:19px;color:${B.navy};`));
     const addr = [val("street"), val("city")].filter(Boolean).join(", ");
@@ -261,11 +264,19 @@ ${rows.join("\n")}
   function fitPreview() {
     const box = $("preview"), sig = box.firstElementChild, note = $("fitNote");
     box.style.zoom = "";
+    box.classList.remove("natural");
     let scaled = false;
     if (sig) {
       const cs = getComputedStyle(box);
       const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const need = sig.getBoundingClientRect().width;
+      // First choice: full-width lines, as Outlook shows it, scaled down by no more than 30%.
+      box.classList.add("natural");
+      let need = sig.getBoundingClientRect().width;
+      if (room > 0 && need > room + 0.5 && room / need < 0.7) {
+        // Too small to read that way (phones): let the lines wrap, then scale what is left.
+        box.classList.remove("natural");
+        need = sig.getBoundingClientRect().width;
+      }
       if (room > 0 && need > room + 0.5) { box.style.zoom = (Math.floor((room / need) * 1000) / 1000).toFixed(3); scaled = true; }
     }
     if (note) note.hidden = !scaled;
