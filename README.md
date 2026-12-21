@@ -18,7 +18,7 @@ Static site, no server, no database, no paid services. Four pages under `docs/`:
 | Tin | LME official cash settlement, USD/tonne | once per London business day | Westmetall table vs. LME screen price (5% band) |
 | Crude Oil (WTI, Brent) | NYMEX / ICE futures, front month, USD/barrel | every 15 min, 10-min delayed | CNBC = TradingView, exact at settlement; Finviz as third |
 | Scrap Metal (iron & steel, copper) | BLS producer price indexes WPU1012, WPU102301 | monthly | official source |
-| Plastic Resins | BLS producer price index WPU0662 (thermoplastic resins) | monthly | official source |
+| Plastic Resins | BLS producer price index WPU0662 (all thermoplastic resins as a group, not PVC or ABS alone) | monthly | official source |
 
 PVC and ABS by grade have no public price. Add licensed or supplier prices to `docs/data/manual.json` and they appear as cards.
 

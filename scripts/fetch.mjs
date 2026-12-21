@@ -225,8 +225,8 @@ const BLS = [
     sub: "U.S. producer price index, copper base scrap",
   },
   {
-    id: "resin", series: "WPU0662", name: "Plastic Resins (incl. PVC, ABS)", group: "Resins",
-    sub: "U.S. producer price index, thermoplastic resins",
+    id: "resin", series: "WPU0662", name: "Plastic Resins (All Thermoplastics)", group: "Resins",
+    sub: "U.S. producer price index, thermoplastic resins and plastics materials",
   },
 ];
 
@@ -414,7 +414,7 @@ function buildFuture(f, tv, cnbc, fv, previous) {
     prev: prev === null ? null : round(prev, 6),
     change: prev ? { abs: round(value - prev, 6), pct: round(((value - prev) / prev) * 100, 2) } : null,
     status, statusNote, curve,
-    sources: ["CME Group exchange data via CNBC, TradingView and Finviz (10-minute delayed)"],
+    sources: [`${f.id === "brent" ? "ICE" : "CME Group"} exchange data via CNBC, TradingView and Finviz (10-minute delayed)`],
     live: t && c ? { tv: t.ticker, cnbc: f.cnbc, chain: f.chain } : null,
     links: [
       c ? { label: "CNBC", url: `https://www.cnbc.com/quotes/${c.symbol}` } : null,
@@ -487,7 +487,7 @@ function buildIndex(def, points, previous) {
   };
   if (!points || points.length < 2) {
     if (previous && previous.value)
-      return { inst: { ...previous, links: [{ label: "BLS", url: `https://data.bls.gov/timeseries/${def.series}` }] }, series: null };
+      return { inst: { ...previous, name: def.name, sub: def.sub, links: [{ label: "BLS", url: `https://data.bls.gov/timeseries/${def.series}` }] }, series: null };
     return { inst: { ...base, value: null, status: "unavailable", statusNote: "BLS did not return this series." }, series: null };
   }
   const [latest, prior] = points;

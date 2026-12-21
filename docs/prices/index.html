@@ -68,6 +68,8 @@
     .top > * { grid-column: 1; }
     .top > .sticky { grid-column: 2; grid-row: 1 / span 4; margin: 16px 6px 0 0; }
   }
+  .cnote { position: relative; margin: 14px 0 2px; padding: 10px 12px 9px; background: linear-gradient(178deg, #FFF7B8 0%, #FDE77A 100%); color: #3A2E06; font-size: 13px; line-height: 1.45; border-radius: 2px 2px 3px 10px / 2px 2px 3px 16px; box-shadow: 0 1px 1px rgba(0,0,0,.14), 0 8px 12px -9px rgba(0,0,0,.45); transform: rotate(-.35deg); }
+  .cnote b { font-weight: 650; color: #241C02; }
   .chk-note { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); }
   .about-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
   .hours { width: 100%; max-width: 860px; border-collapse: collapse; margin: 0 0 10px; }
@@ -376,9 +378,19 @@
       <div class="asof">${esc(asOf(i))}${i.liveRead ? " · read live " + esc(clock(state.liveAt)) : ""}</div>
       ${chart(i)}
       ${periods(i)}
+      ${cardNote(i.id)}
       <details><summary>Source and checks</summary><div class="detail">${detail(i)}</div></details>
     </section>`;
   }
+
+  // Notes to the reviewer about what each card covers. They come off at launch.
+  const CARD_NOTES = {
+    copper: "<b>COMEX is the exchange,</b> CME Group's metals market. I tracked its copper contract because copper drives plumbing and heating costs. COMEX also lists aluminum, gold and silver. If you want any of them, I'll add them.",
+    scrap_ferrous: "<b>All iron and steel scrap combined,</b> as one national index. It is an index, not a dollars-per-ton price, and it changes once a month. Heavy melting, shredded and stainless scrap each have their own index. Tell me which grades matter and I'll break them out.",
+    scrap_copper: "<b>No. 1 copper, No. 2 copper and brass scrap combined,</b> as one index. Each is also published on its own, and so is aluminum scrap. Easy to add.",
+    resin: "<b>Not a PVC or ABS price.</b> This index covers all thermoplastic resins together: polyethylene, polypropylene, PVC, ABS and others. It shows where resin costs are heading. See the next card for PVC and ABS.",
+  };
+  const cardNote = (id) => (CARD_NOTES[id] ? `<p class="cnote">${CARD_NOTES[id]}</p>` : "");
 
   function manualCard(e) {
     return `<section class="card"><div class="card-top"><div><div class="name">${esc(e.name)}</div><div class="sub">${esc(e.sub || "")}</div></div><span class="pill neutral">Entered</span></div>
@@ -388,9 +400,10 @@
 
   const resinNote = `<section class="card note-card">
       <div class="card-top"><div><div class="name">PVC and ABS by grade</div><div class="sub">Pipe / extrusion grade and injection grade</div></div><span class="pill neutral">No public price</span></div>
-      <p>PVC and ABS resin do not trade on an exchange, so no free published ticker exists. Grade-level prices are set monthly between producers and buyers and reported only by subscription price services.</p>
-      <ul><li>The resin index on this page is the official U.S. figure for thermoplastic resins as a group. It shows direction, not a per-pound price.</li>
-      <li>Grade prices appear here as soon as a licensed source or supplier price sheet is connected.</li></ul>
+      <p>No U.S. exchange contract or free published U.S. price was found for PVC or ABS resin. U.S. prices by grade are negotiated monthly between producers and buyers and reported by subscription services such as OPIS, Platts and Argus.</p>
+      <ul><li>PVC futures do trade in China, on the Dalian Commodity Exchange, in yuan per tonne. That is China's domestic price, not what U.S. pipe makers pay, so it is not shown here. It can be added as a reference.</li>
+      <li>The resin index on this page is the official U.S. figure for all thermoplastic resins as a group. It shows direction, not a per-pound price.</li>
+      <li>Grade prices appear here as soon as a subscription source or a supplier price sheet is connected.</li></ul>
     </section>`;
 
   function render() {
