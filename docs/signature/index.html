@@ -56,6 +56,13 @@
   input:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .preview { border: 1px dashed #b8c4d2; border-radius: 10px; padding: 22px 18px; background: #fff; overflow-x: auto; }
   .preview.dark { background: #1f1f1f; }
+  .fit-note { margin-top: 6px; font-size: 12.5px; color: var(--ink-2, #4a5a70); }
+  /* Touch screens: no zoom-in when the code box is tapped, and rows tall enough for a thumb. */
+  @media (pointer: coarse) {
+    textarea#code { font-size: 16px; }
+    details > summary { padding: 9px 0; }
+    .toggle { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; }
+  }
   .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
   button { border: 0; border-radius: 8px; padding: 11px 16px; font: inherit; font-weight: 650; cursor: pointer; background: var(--navy); color: #fff; }
   button.primary { background: var(--accent); }
@@ -133,6 +140,7 @@
         <div class="row" style="margin-top:0"><h2 style="margin:0">Preview</h2>
           <label class="toggle"><input type="checkbox" id="dark"> Show on a dark background</label></div>
         <div class="preview" id="preview" style="margin-top:12px"></div>
+        <div class="fit-note" id="fitNote" hidden>Shown smaller to fit this screen. The signature you copy is full size.</div>
         <div class="row">
           <button type="button" class="primary" id="copy">Copy signature</button>
           <button type="button" class="ghost" id="copyText">Copy text-only version (for phones)</button>
@@ -248,11 +256,26 @@ ${rows.join("\n")}
     return { html, text };
   }
 
+  // On a narrow screen the whole signature is scaled to fit the preview box, so nothing is cut off.
+  // Only the box is scaled. The signature that gets copied or downloaded is untouched.
+  function fitPreview() {
+    const box = $("preview"), sig = box.firstElementChild, note = $("fitNote");
+    box.style.zoom = "";
+    let scaled = false;
+    if (sig) {
+      const cs = getComputedStyle(box);
+      const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const need = sig.getBoundingClientRect().width;
+      if (room > 0 && need > room + 0.5) { box.style.zoom = (Math.floor((room / need) * 1000) / 1000).toFixed(3); scaled = true; }
+    }
+    if (note) note.hidden = !scaled;
+  }
   function render() {
     const { html } = build();
     $("preview").innerHTML = html;
     $("code").value = html;
     $("preview").classList.toggle("dark", $("dark").checked);
+    fitPreview();
     try { localStorage.setItem("rkr-sig", JSON.stringify(Object.fromEntries(fields.map((f) => [f, $(f).value])))); } catch {}
   }
   const say = (m, ok = true) => { const s = $("status"); s.textContent = m; s.className = ok ? "good" : "bad"; clearTimeout(say.t); say.t = setTimeout(() => (s.textContent = ""), 6000); };
@@ -313,6 +336,7 @@ ${rows.join("\n")}
     $(f).addEventListener("blur", () => { if ($(f).value) validate(true); });
   }
   $("dark").addEventListener("change", render);
+  addEventListener("resize", fitPreview);
   $("copy").addEventListener("click", copyRich);
   $("copyText").addEventListener("click", () => { if (ready()) copyPlain(build().text, "Text version copied. Paste it into Outlook on your phone."); });
   $("download").addEventListener("click", download);

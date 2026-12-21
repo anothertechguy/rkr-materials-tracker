@@ -75,6 +75,7 @@
   .shot img { display: block; width: 100%; height: auto; transform: translateY(0); transition: transform 1.4s cubic-bezier(.3,.1,.2,1); will-change: transform; }
   .open-tag { position: absolute; right: 12px; bottom: 12px; padding: 8px 13px; border-radius: 999px; background: rgba(12,41,73,.94); color: #fff; font-size: 13px; font-weight: 650; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
   .frame:hover .open-tag, .frame:focus-visible .open-tag { opacity: 1; transform: none; }
+  @media (hover: none) { .hover-only { display: none; } .open-tag { opacity: 1; transform: none; } }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .frame:hover .shot img { transform: translateY(calc(-100% + 100cqh)); transition: transform 14s linear .25s; }
   }
@@ -207,7 +208,7 @@
   </section>
 
   <footer>
-    <p>Hover over a preview to scroll through the home page. These are design concepts, not the live rkrnet.com.</p>
+    <p><span class="hover-only">Hover over a preview to scroll through the home page. </span>These are design concepts, not the live rkrnet.com.</p>
   </footer>
 </div>
 

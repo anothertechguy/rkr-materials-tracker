@@ -37,7 +37,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 @media (prefers-reduced-motion:no-preference){.ln>span{animation:up 1s cubic-bezier(.2,.8,.2,1) both}.ln:nth-child(2)>span{animation-delay:.12s}.ln:nth-child(3)>span{animation-delay:.24s}.fd{animation:fade 1s .6s both}.mq{animation:mq 46s linear infinite}.mq.b{animation-direction:reverse;animation-duration:58s}.swA{animation:swA .5s both}.swB{animation:swB .5s both}
 @supports (animation-timeline:view()){.rv{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 42%}}}
 </style>
-<link rel="stylesheet" href="../site.css?v=e8f91903da">
+<link rel="stylesheet" href="../site.css?v=1095734d9d">
 </head>
 <body>
 <div id="app"></div>
@@ -54,7 +54,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 <div class="fd" style="padding: 64px clamp(20px,5vw,80px) 0"><video data-hero="1" aria-label="Walkthrough of the RKR warehouse in Denver" src="../assets/c594e0455091b30a973cc24cd8f3d1f6.mp4" poster="../assets/7ab486f84f8430890d869d5018cf579b.jpg" autoPlay="{{ true }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="auto" style="display: block; width: 100%; height: 520px; object-fit: cover; background: var(--paper-d)"></video></div>
 </header>
 
-<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 64px; background: var(--pop)">
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); margin-top: 64px; background: var(--pop)">
 <div style="padding: 40px clamp(20px,5vw,80px)"><div class="d" style="font-size: 84px" data-since="1959">67</div><div class="k" style="margin-top: 10px">Years in the Rockies</div></div>
 <div style="padding: 40px 32px; border-left: 1.5px solid var(--ink)"><div class="d" style="font-size: 84px">73,000</div><div class="k" style="margin-top: 10px">Sq ft Denver warehouse</div></div>
 <div style="padding: 40px 32px; border-left: 1.5px solid var(--ink)"><div class="d" style="font-size: 84px">25</div><div class="k" style="margin-top: 10px">Manufacturer lines</div></div>
@@ -63,7 +63,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 
 <section class="rv" style="padding: clamp(72px,9vw,140px) clamp(20px,5vw,80px)">
 <h2 class="d" style="font-size: clamp(44px, 6vw, 96px); max-width: 900px">What do you need <span class="ol o">today?</span></h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 56px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px; margin-top: 56px">
 <a class="rt k0" href="mailto:Orders@RKRnet.com" style="display: flex; flex-direction: column; gap: 18px; min-height: 300px; padding: 28px; background: #FFFFFF; box-sizing: border-box"><span class="k m" style="color: var(--muted)">Wholesale distributors</span><span class="d" style="font-size: 46px; margin-top: auto">Place an order</span><span style="font-size: 15px; line-height: 1.5">Email your order straight to our inside sales team.</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
 <a class="rt k1" href="mailto:Quotes@RKRnet.com" style="display: flex; flex-direction: column; gap: 18px; min-height: 300px; padding: 28px; background: #FFFFFF; box-sizing: border-box"><span class="k m" style="color: var(--muted)">Contractors &amp; engineers</span><span class="d" style="font-size: 46px; margin-top: auto">Get a project quote</span><span style="font-size: 15px; line-height: 1.5">Send the spec to our quotes desk for pricing.</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
 <a class="rt k2" href="region.html" style="display: flex; flex-direction: column; gap: 18px; min-height: 300px; padding: 28px; background: #FFFFFF; box-sizing: border-box"><span class="k m" style="color: var(--muted)">Anyone in our territory</span><span class="d" style="font-size: 46px; margin-top: auto">Find your rep</span><span style="font-size: 15px; line-height: 1.5">A named outside rep for every area we cover.</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
@@ -78,10 +78,10 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 
 <section id="lines" class="rv" style="padding: clamp(72px,9vw,140px) clamp(20px,5vw,80px)">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px"><h2 class="d" style="font-size: clamp(44px, 6vw, 96px)">The line card</h2><div style="display: flex; flex-wrap: wrap; gap: 14px"><a class="btn n" href="manufacturers.html">See all 25 manufacturers<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="btn" href="https://rkrnet.com/wp-content/uploads/2026/10/Oct-26-RKR-Mfg-Linecard-Inside.pdf">Download the PDF line card</a></div></div>
-<div role="tablist" aria-label="Product categories" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 48px">
+<div role="tablist" aria-label="Product categories" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px; margin-top: 48px">
 <rk-each list="{{cats}}" as="c"><button role="tab" aria-selected="{{c.sel}}" class="tab {{c.cls}}" onClick="{{c.pick}}" style="min-height: 96px; padding: 18px 20px; text-align: left; font: 800 22px/1.1 Archivo, sans-serif; font-stretch: 75%; text-transform: uppercase; color: var(--ink); background: #FFFFFF; border: 1.5px solid rgba(var(--ink-rgb),.32)"><span class="k" style="display: block; margin-bottom: 10px; opacity: .75">{{c.cl}}</span>{{c.t}}</button></rk-each>
 </div>
-<div class="{{swap}}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 32px; margin-top: 28px; border-top: 1px solid rgba(var(--ink-rgb),.16)">
+<div class="{{swap}}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 0 32px; margin-top: 28px; border-top: 1px solid rgba(var(--ink-rgb),.16)">
 <rk-each list="{{mf}}" as="m"><div style="display: flex; gap: 18px; align-items: center; padding: 22px 0; border-bottom: 1px solid rgba(var(--ink-rgb),.16)"><div style="flex: none; display: flex; align-items: center; justify-content: center; width: 116px; height: 72px; background: #FFFFFF"><img src="{{m.img}}" alt="" style="max-width: 100px; max-height: 60px; object-fit: contain"></div><div><div class="t" style="font-size: 24px">{{m.n}}</div><div style="margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--muted)">{{m.d}}</div></div></div></rk-each>
 </div>
 </section>
@@ -105,7 +105,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 
 <section id="team" class="rv" style="padding: 0 clamp(20px,5vw,80px) clamp(72px,9vw,140px)">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px"><h2 class="d" style="font-size: clamp(44px, 6vw, 96px)">People who <span class="ol o">pick up.</span></h2><a class="btn n" href="staff.html">Meet the full staff<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; margin-top: 56px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 24px; margin-top: 56px">
 <rk-each list="{{team}}" as="p"><div class="tm {{p.k}}" style="display: flex; flex-direction: column; background: #FFFFFF">
 <rk-if value="{{p.hasImg}}"><img src="{{p.img}}" alt="{{p.n}}" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover"></rk-if>
 <rk-if value="{{p.noImg}}"><div aria-hidden="true" class="d" style="display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; background: var(--ink); color: var(--pop); font-size: 72px">{{p.ini}}</div></rk-if>
@@ -113,18 +113,18 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 </div>
 </section>
 
-<section class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 0 clamp(20px,5vw,80px) clamp(72px,9vw,140px)">
+<section class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; padding: 0 clamp(20px,5vw,80px) clamp(72px,9vw,140px)">
 <rk-each list="{{quotes}}" as="q"><figure class="lg {{q.k}}" style="margin: 0; padding: 36px; background: #FFFFFF; border: 1.5px solid var(--ink); box-sizing: border-box"><blockquote class="d" style="font-size: 44px; line-height: .95">“{{q.q}}”</blockquote><figcaption class="k" style="margin-top: 24px; color: var(--muted)">{{q.by}} · {{q.role}}</figcaption></figure></rk-each>
 </section>
 
 <section class="rv" style="padding: 0 clamp(20px,5vw,80px) clamp(72px,9vw,140px)">
 <div class="k" style="color: var(--muted)">Professional memberships</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 24px"><rk-each list="{{members}}" as="m"><div style="display: flex; align-items: center; justify-content: center; height: 104px; padding: 12px; background: #FFFFFF; box-sizing: border-box"><img src="{{m.img}}" alt="{{m.n}}" style="max-width: 100%; max-height: 80px; object-fit: contain"></div></rk-each></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; margin-top: 24px"><rk-each list="{{members}}" as="m"><div style="display: flex; align-items: center; justify-content: center; height: 104px; padding: 12px; background: #FFFFFF; box-sizing: border-box"><img src="{{m.img}}" alt="{{m.n}}" style="max-width: 100%; max-height: 80px; object-fit: contain"></div></rk-each></div>
 </section>
 <footer id="contact" style="background: var(--accent); color: var(--ink); padding: clamp(72px,9vw,140px) clamp(20px,5vw,80px) 36px">
 <h2 class="d" style="font-size: clamp(56px, 10vw, 168px)">Tell us what<br>the job needs.</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 48px"><a class="btn n" href="mailto:Orders@RKRnet.com">Place an order<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="btn" href="mailto:Quotes@RKRnet.com" style="background: var(--paper)">Get a project quote</a><a class="btn" href="region.html">Find your rep</a></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin-top: 88px; padding-top: 32px; border-top: 1.5px solid var(--ink); font-size: 16px; line-height: 1.6; font-weight: 500">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 32px; margin-top: 88px; padding-top: 32px; border-top: 1.5px solid var(--ink); font-size: 16px; line-height: 1.6; font-weight: 500">
 <div><div class="k">Main office &amp; warehouse</div>4600 Grape Street<br>Denver, CO 80216</div>
 <div><div class="k">Phone</div><a href="tel:+13033217610">(303) 321-7610</a><br>Toll free <a href="tel:+18005252079">(800) 525-2079</a></div>
 <div><div class="k">Hours</div>Monday to Friday<br>7:30 AM to 4:30 PM MST</div>
@@ -135,7 +135,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 </div>
 </template>
 <noscript><p style="padding:24px;font-family:sans-serif">This page needs JavaScript turned on.</p></noscript>
-<script src="../site.js?v=8ac64a6dab"></script>
+<script src="../site.js?v=87975b6a8b"></script>
 <script>
 class Component extends RKR.Page {
   componentDidMount() {

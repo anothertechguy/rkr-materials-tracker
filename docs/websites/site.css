@@ -56,15 +56,17 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 }
 @media (max-width: 900px) {
   .rkr-bar__site { display: none; }
-  .rkr-bar__name { min-width: 0; }
+  .rkr-bar__name { min-width: 0; flex: none; }
+  .rkr-bar__label .rkr-bar__long { display: none; }
+  .rkr-bar__label .rkr-bar__short { display: inline; }
 }
 @media (max-width: 640px) {
-  .rkr-bar { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .rkr-bar { gap: 6px; padding-left: 8px; padding-right: 8px; }
   .rkr-bar__long, .rkr-bar__name { display: none; }
   .rkr-bar__short { display: inline; }
-  .rkr-bar__back { padding: 8px 10px; }
-  .rkr-bar__group { gap: 4px; }
-  .rkr-bar__sw { padding: 4px; }
+  .rkr-bar__back { padding: 9px 10px; }
+  .rkr-bar__group { gap: 3px; }
+  .rkr-bar__sw { padding: 8px 5px; }                     /* tall enough to tap */
   .rkr-bar__sw span { width: 13px; height: 13px; }
 }
 
@@ -83,12 +85,104 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .rkr-nav nav > div:last-child a[style*="min-height"] { min-height: 40px !important; }
 html[data-site="c"] .rkr-nav { background: transparent; box-shadow: none; padding: 8px clamp(16px, 3vw, 40px); pointer-events: none; }
 html[data-site="c"] .rkr-nav nav { max-width: 1240px; margin: 0 auto; pointer-events: auto; padding-top: 7px !important; padding-bottom: 7px !important; box-shadow: 0 14px 40px rgba(var(--ink-rgb, 19, 40, 72), .16) !important; }
-@media (max-width: 760px) {
-  .rkr-nav nav { gap: 6px 14px !important; }
-  .rkr-nav nav > div:last-child { display: none !important; }
-  .rkr-nav nav img { height: 30px !important; }
-  .rkr-nav .nv { font-size: 13px !important; gap: 2px 4px !important; }
-  html[data-site="a"] .rkr-nav .nv { gap: 2px 14px !important; }
+
+/* ---------- Menu button: phones and upright tablets ---------- */
+.rkr-menu {
+  display: none; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 0 16px 0 14px;
+  border: 1.5px solid rgba(var(--ink-rgb, 19, 40, 72), .3); border-radius: 999px; background: transparent;
+  color: var(--ink, #132848); font: inherit; font-size: 15px; font-weight: 700; line-height: 1; letter-spacing: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background .25s, color .25s, border-color .25s;
+}
+html[data-site="a"] .rkr-menu { border-radius: 0; border-color: var(--ink, #132848); text-transform: uppercase; letter-spacing: .06em; font-size: 13.5px; }
+#app .rkr-menu:focus-visible, .rkr-nav .rkr-menu:focus-visible { outline: 3px solid var(--accent, var(--primary, #1d5fa8)); outline-offset: 3px; border-radius: 999px; }
+html[data-site="a"] #app .rkr-menu:focus-visible, html[data-site="a"] .rkr-nav .rkr-menu:focus-visible { border-radius: 0; }
+.rkr-menu__bars { display: grid; gap: 4px; width: 18px; }
+.rkr-menu__bars i { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
+nav[data-fx-open] .rkr-menu { background: var(--ink, #132848); border-color: var(--ink, #132848); color: #fff; }
+nav[data-fx-open] .rkr-menu__bars i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+nav[data-fx-open] .rkr-menu__bars i:nth-child(2) { opacity: 0; }
+nav[data-fx-open] .rkr-menu__bars i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+@media (max-width: 900px) {
+  /* Logo on the left, Menu on the right. The links, phone number and order button open underneath. */
+  nav[data-fx-fold] { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center !important; gap: 0 12px !important; }
+  nav[data-fx-fold] > a:first-child { justify-self: start; }
+  nav[data-fx-fold] > a:first-child img { height: 46px !important; width: auto; }
+  nav[data-fx-fold] > .rkr-menu { display: inline-flex; justify-self: end; }
+  nav[data-fx-fold] > .nv, nav[data-fx-fold] > div:last-child { display: none !important; grid-column: 1 / -1; }
+  nav[data-fx-fold][data-fx-open] > .nv {
+    display: flex !important; flex-direction: column; flex-wrap: nowrap !important; align-items: stretch; gap: 0 !important;
+    margin-top: 12px; font-size: 18px !important; border-top: 1px solid rgba(var(--ink-rgb, 19, 40, 72), .14);
+  }
+  nav[data-fx-fold][data-fx-open] > .nv a { display: flex; align-items: center; min-height: 54px; padding: 0 2px; border-bottom: 1px solid rgba(var(--ink-rgb, 19, 40, 72), .14); }
+  nav[data-fx-fold][data-fx-open] > div:last-child { display: flex !important; flex-wrap: wrap; align-items: center !important; justify-content: space-between; gap: 12px 16px !important; padding: 16px 0 4px; }
+
+  html[data-site="a"] #app nav[data-fx-fold], html[data-site="b"] #app nav[data-fx-fold] { padding-top: 14px !important; padding-bottom: 14px !important; }
+  html[data-site="a"] nav[data-fx-fold][data-fx-open] > .nv a::after { display: none; }
+  html[data-site="a"] nav[data-fx-fold][data-fx-open] > .nv a.cur { color: var(--accent-d, #c2410c); }
+  html[data-site="b"] nav[data-fx-fold][data-fx-open] > .nv, html[data-site="c"] nav[data-fx-fold][data-fx-open] > .nv { gap: 4px !important; border-top: 0; }
+  html[data-site="b"] nav[data-fx-fold][data-fx-open] > .nv a, html[data-site="c"] nav[data-fx-fold][data-fx-open] > .nv a { min-height: 50px; padding: 0 18px; border-bottom: 0; border-radius: 16px; }
+  /* Website C keeps its white pill, with corners that suit a taller box. */
+  html[data-site="c"] nav[data-fx-fold] { padding: 8px 10px 8px 18px !important; border-radius: 30px !important; }
+  html[data-site="c"] nav[data-fx-fold][data-fx-open] { padding-bottom: 14px !important; }
+
+  /* The copy that follows the visitor down the page is the same, a little smaller. */
+  .rkr-nav nav[data-fx-fold] > a:first-child img { height: 36px !important; }
+  .rkr-nav .rkr-menu { min-height: 40px; }
+  .rkr-nav { max-height: calc(100vh - var(--rkr-bar-h) - 8px); overflow-y: auto; overscroll-behavior: contain; }
+  html[data-site="c"] .rkr-nav { max-height: none; overflow: visible; }
+  html[data-site="c"] .rkr-nav nav[data-fx-open] { max-height: calc(100vh - var(--rkr-bar-h) - 24px); overflow-y: auto; overscroll-behavior: contain; }
+}
+/* Tablets on their side and small laptops: the phone number steps out of the top row so the menu stays on one line.
+   It is still in the page and in the footer. */
+@media (min-width: 901px) and (max-width: 1099px) {
+  nav[data-fx-fold] { gap: 12px 20px !important; }
+  nav[data-fx-fold] > div:last-child > a[href^="tel:"] { display: none !important; }
+  html[data-site="a"] nav[data-fx-fold] > .nv { gap: 8px 24px !important; }
+}
+/* A phone held sideways has little height to spare: the bar at the top is enough. */
+@media (max-height: 520px) { .rkr-nav { display: none !important; } }
+
+/* ---------- Small-screen fit ---------- */
+@media (max-width: 700px) {
+  /* Website A: the four headline figures sit two by two with matching edges. */
+  html[data-site="a"] #app section[style*="minmax(min(220px"][style*="var(--pop)"] { grid-template-columns: 1fr 1fr !important; }
+  html[data-site="a"] #app section[style*="minmax(min(220px"][style*="var(--pop)"] > div { padding: 26px 14px 26px clamp(20px, 5vw, 80px) !important; border-left: 0 !important; }
+  html[data-site="a"] #app section[style*="minmax(min(220px"][style*="var(--pop)"] > div:nth-child(even) { border-left: 1.5px solid var(--ink) !important; padding-left: 20px !important; }
+  html[data-site="a"] #app section[style*="minmax(min(220px"][style*="var(--pop)"] > div:nth-child(n+3) { border-top: 1.5px solid var(--ink); }
+  html[data-site="a"] #app section[style*="minmax(min(220px"][style*="var(--pop)"] [style*="font-size: 84px"] { font-size: clamp(38px, 11.5vw, 64px) !important; }
+  /* Website A: rep names sit under each region, and the offices note reads from the left. */
+  html[data-site="a"] #app a.row[href="region.html"] { flex-direction: column; align-items: flex-start !important; gap: 6px !important; }
+  html[data-site="a"] #app a.row[href="region.html"] > span:last-child { text-align: left !important; }
+  html[data-site="a"] #app div.k[style*="text-align: right"] { text-align: left !important; }
+}
+/* Staff directories show two people to a row on a phone, so thirty people is not thirty screens.
+   The very narrowest phones (under 360px) keep one person to a row. */
+@media (min-width: 360px) and (max-width: 480px) {
+  #app div[style*="repeat(auto-fill, minmax(min(190px"], #app div[style*="repeat(auto-fill, minmax(min(170px"], #app div[style*="repeat(auto-fill, minmax(min(180px"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 26px 12px !important;
+  }
+  #app div[style*="repeat(auto-fill, minmax(min(190px"] .t, #app div[style*="repeat(auto-fill, minmax(min(170px"] .h { font-size: 18px !important; overflow-wrap: anywhere; }
+  #app div[style*="repeat(auto-fill, minmax(min(190px"] > div > div[style*="padding: 16px"] { padding: 12px !important; }
+  /* Email addresses stay on one line in the narrower cards. */
+  #app div[style*="repeat(auto-fill, minmax(min(190px"] a[href^="mailto:"], #app div[style*="repeat(auto-fill, minmax(min(170px"] a[href^="mailto:"] { font-size: 12px; letter-spacing: -.01em; }
+}
+@media (min-width: 360px) and (max-width: 380px) {
+  #app div[style*="repeat(auto-fill, minmax(min(190px"] a[href^="mailto:"] { font-size: 11.5px; letter-spacing: -.02em; }
+  #app div[style*="repeat(auto-fill, minmax(min(190px"] > div > div[style*="padding: 16px"] { padding: 12px 10px !important; }
+}
+@media (max-width: 480px) {
+  /* Website C: membership logos sit two to a row. */
+  html[data-site="c"] #app div[style*="padding: 36px"][style*="border-radius: 40px"] { padding: 24px 16px !important; }
+}
+/* Touch screens: phone, email and footer links get a taller tap area without moving anything. */
+@media (pointer: coarse) {
+  #app a:not([class])[href^="tel:"], #app a:not([class])[href^="mailto:"], #app footer a:not([class]) { position: relative; }
+  #app a:not([class])[href^="tel:"]::before, #app a:not([class])[href^="mailto:"]::before, #app footer a:not([class])::before { content: ""; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+  /* A stacked phone number and email, and the footer links, get room between them. */
+  #app div[style*="flex-direction: column; gap: 4px"], #app div[style*="flex-direction: column; gap: 3px"] { gap: 11px !important; }
+  #app footer div[style*="flex-wrap: wrap; gap: 8px 2"] { row-gap: 18px !important; }
+  #app footer a:not([class]) + br + a:not([class]), #app footer br + a:not([class]) { display: inline-block; margin-top: 9px; }
 }
 
 /* Website A: the big figures in the stats strip scale down on tablets so they stay inside their cells. */
@@ -138,7 +232,7 @@ html.rkr-swapping #app *, html.rkr-swapping #app *::before, html.rkr-swapping #a
   html { scroll-behavior: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   [data-fx="pre"] { opacity: 1; transform: none; }
-  .rkr-nav, .rkr-top, .rkr-bar__sw, .rkr-bar__back { transition: none; }
+  .rkr-nav, .rkr-top, .rkr-bar__sw, .rkr-bar__back, .rkr-menu, .rkr-menu__bars i { transition: none; }
 }
 
 /* Used when a page is captured for a thumbnail. */

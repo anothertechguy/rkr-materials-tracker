@@ -154,6 +154,11 @@
     .hours th { white-space: normal; width: 38%; padding-right: 10px; }
     .periods { gap: 4px; } .periods div { padding: 5px 6px; } .periods dd { font-size: 12.5px; }
   }
+  /* Tablets show two cards to a row, so the four change boxes need the tighter spacing too. */
+  @media (min-width: 761px) and (max-width: 980px) { .periods { gap: 4px; } .periods div { padding: 5px 6px; } .periods dd { font-size: 12.5px; } }
+  @media (max-width: 380px) { .periods dd { font-size: 12px; } }
+  /* Touch screens: "Source and checks" gets a row tall enough for a thumb. */
+  @media (pointer: coarse) { .card details > summary { padding: 9px 0; } }
 </style>
 </head>
 <body>

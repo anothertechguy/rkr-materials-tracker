@@ -37,7 +37,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 @media (prefers-reduced-motion:no-preference){.ln>span{animation:up 1s cubic-bezier(.2,.8,.2,1) both}.ln:nth-child(2)>span{animation-delay:.12s}.ln:nth-child(3)>span{animation-delay:.24s}.fd{animation:fade 1s .6s both}.mq{animation:mq 46s linear infinite}.mq.b{animation-direction:reverse;animation-duration:58s}.swA{animation:swA .5s both}.swB{animation:swB .5s both}
 @supports (animation-timeline:view()){.rv{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 42%}}}
 </style>
-<link rel="stylesheet" href="../site.css?v=e8f91903da">
+<link rel="stylesheet" href="../site.css?v=1095734d9d">
 </head>
 <body>
 <div id="app"></div>
@@ -50,7 +50,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 <div class="fd" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px; margin-top: 40px"><p style="margin: 0; max-width: 560px; font-size: 19px; line-height: 1.55; color: var(--body)">Need a rep agency in the Rockies? Call 303-321-7610 between 7:30 AM and 4:30 PM Mountain Time, or pick the fastest route below.</p><div style="display: flex; flex-wrap: wrap; gap: 14px"><a class="btn p" href="mailto:pprutch@rkrnet.com,kodonnell@rkrnet.com">Set up a meeting<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="btn" href="tel:+13033217610">(303) 321-7610</a></div></div>
 </div>
 </header>
-<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; padding: 0 clamp(20px,5vw,80px) clamp(72px,9vw,140px)">
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; padding: 0 clamp(20px,5vw,80px) clamp(72px,9vw,140px)">
 <a class="rt k0" href="mailto:Orders@RKRnet.com" style="display: flex; flex-direction: column; gap: 16px; min-height: 280px; padding: 28px; background: #FFFFFF; box-sizing: border-box"><span class="k m" style="color: var(--muted)">Orders@RKRnet.com</span><span class="d" style="font-size: 46px; margin-top: auto">Place an order</span><span style="font-size: 15px; line-height: 1.5">Goes straight to inside sales.</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
 <a class="rt k1" href="mailto:Quotes@RKRnet.com" style="display: flex; flex-direction: column; gap: 16px; min-height: 280px; padding: 28px; background: #FFFFFF; box-sizing: border-box"><span class="k m" style="color: var(--muted)">Quotes@RKRnet.com</span><span class="d" style="font-size: 46px; margin-top: auto">Get a project quote</span><span style="font-size: 15px; line-height: 1.5">Send plans, a spec or a material list.</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
 <a class="rt k2" href="mailto:pprutch@rkrnet.com,kodonnell@rkrnet.com" style="display: flex; flex-direction: column; gap: 16px; min-height: 280px; padding: 28px; background: #FFFFFF; box-sizing: border-box"><span class="k m" style="color: var(--muted)">Manufacturers</span><span class="d" style="font-size: 46px; margin-top: auto">Set up a meeting</span><span style="font-size: 15px; line-height: 1.5">Talk to our principals about representation.</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
@@ -59,17 +59,17 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 <section class="rv" style="padding: 0 clamp(20px,5vw,80px) clamp(72px,9vw,140px)">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 48px"><h2 class="d" style="font-size: clamp(44px, 6vw, 96px)">Our <span class="ol o">offices.</span></h2><div class="k" style="line-height: 1.8; text-align: right">Toll free (800) 525-2079 · Fax (800) 537-3395<br>Marketing@RKRnet.com</div></div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px">
 <rk-each list="{{offices}}" as="o"><div class="lg {{o.k}}" style="padding: 24px; background: #FFFFFF; border: 1.5px solid var(--ink); box-sizing: border-box"><div class="k" style="color: var(--accent-d)">{{o.tag}}</div><div class="d" style="font-size: 40px; margin-top: 12px">{{o.n}}</div><div style="margin-top: 14px; font-size: 15px; line-height: 1.55; color: var(--body)">{{o.a1}}<br>{{o.a2}}</div></div></rk-each>
 </div>
 </section>
-<section class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 0 clamp(20px,5vw,80px) clamp(72px,9vw,140px)">
+<section class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; padding: 0 clamp(20px,5vw,80px) clamp(72px,9vw,140px)">
 <rk-each list="{{quotes}}" as="q"><figure class="lg {{q.k}}" style="margin: 0; padding: 36px; background: #FFFFFF; border: 1.5px solid var(--ink); box-sizing: border-box"><blockquote class="d" style="font-size: 44px; line-height: .95">“{{q.q}}”</blockquote><figcaption class="k" style="margin-top: 24px; color: var(--muted)">{{q.by}} · {{q.role}}</figcaption></figure></rk-each>
 </section>
 <footer id="contact" style="background: var(--accent); color: var(--ink); padding: clamp(72px,9vw,140px) clamp(20px,5vw,80px) 36px">
 <h2 class="d" style="font-size: clamp(56px, 10vw, 168px)">Tell us what<br>the job needs.</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 48px"><a class="btn n" href="mailto:Orders@RKRnet.com">Place an order<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="btn" href="mailto:Quotes@RKRnet.com" style="background: var(--paper)">Get a project quote</a><a class="btn" href="region.html">Find your rep</a></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin-top: 88px; padding-top: 32px; border-top: 1.5px solid var(--ink); font-size: 16px; line-height: 1.6; font-weight: 500">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 32px; margin-top: 88px; padding-top: 32px; border-top: 1.5px solid var(--ink); font-size: 16px; line-height: 1.6; font-weight: 500">
 <div><div class="k">Main office &amp; warehouse</div>4600 Grape Street<br>Denver, CO 80216</div>
 <div><div class="k">Phone</div><a href="tel:+13033217610">(303) 321-7610</a><br>Toll free <a href="tel:+18005252079">(800) 525-2079</a></div>
 <div><div class="k">Hours</div>Monday to Friday<br>7:30 AM to 4:30 PM MST</div>
@@ -80,7 +80,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--accent-d)}
 </div>
 </template>
 <noscript><p style="padding:24px;font-family:sans-serif">This page needs JavaScript turned on.</p></noscript>
-<script src="../site.js?v=8ac64a6dab"></script>
+<script src="../site.js?v=87975b6a8b"></script>
 <script>
 class Component extends RKR.Page {
   renderVals() {

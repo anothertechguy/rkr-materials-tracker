@@ -35,7 +35,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--primary-2)}
 @media (prefers-reduced-motion:no-preference){.in{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}.in.d1{animation-delay:.15s}.in.d2{animation-delay:.3s}.mq{animation:mq 60s linear infinite}.bob{animation:bob 6s ease-in-out infinite}.swA{animation:swA .5s both}.swB{animation:swB .5s both}
 @supports (animation-timeline:view()){.rv{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}}}
 </style>
-<link rel="stylesheet" href="../site.css?v=e8f91903da">
+<link rel="stylesheet" href="../site.css?v=1095734d9d">
 </head>
 <body>
 <div id="app"></div>
@@ -48,17 +48,17 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--primary-2)}
 </div>
 </header>
 <section class="w" style="padding-top: 64px; padding-bottom: clamp(72px,9vw,128px)">
-<div role="tablist" aria-label="Sales region" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<div role="tablist" aria-label="Sales region" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px">
 <rk-each list="{{regs}}" as="t"><button role="tab" aria-selected="{{t.sel}}" class="tb {{t.cls}}" onClick="{{t.pick}}" style="min-height: 128px; padding: 22px; border: 0; border-radius: 28px; background: var(--tint); color: var(--ink); text-align: left; font-family: 'Bricolage Grotesque', sans-serif; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start"><span class="mu" style="font: 500 14px 'Instrument Sans', sans-serif; color: var(--muted)">{{t.cl}}</span><span style="font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1">{{t.n}}</span></button></rk-each>
 </div>
-<div class="{{swap}}" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-top: 16px">
+<div class="{{swap}}" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; margin-top: 16px">
 <rk-each list="{{reps}}" as="p"><div class="ti {{p.k}}" style="display: flex; gap: 20px; align-items: center; padding: 20px; border-radius: 28px; background: var(--paper)"><img src="{{p.img}}" alt="" style="flex: none; width: 104px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 16px 16px"><div style="min-width: 0"><div style="font-size: 14px; font-weight: 600; color: var(--primary-2)">{{p.area}}</div><div class="h" style="font-size: 28px; margin-top: 6px">{{p.n}}</div><div style="display: flex; flex-direction: column; gap: 3px; margin-top: 12px; font-size: 15px; font-weight: 600"><a href="{{p.tel}}">{{p.p}}</a><a href="{{p.mail}}" style="overflow-wrap: anywhere">{{p.e}}</a></div></div></div></rk-each>
 </div>
 </section>
 <section class="w rv" style="padding-bottom: clamp(72px,9vw,128px)">
 <h2 class="h" style="font-size: clamp(40px, 5vw, 76px); margin-bottom: 48px">Seven offices <span class="s">across the region.</span></h2>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px">
 <rk-each list="{{offices}}" as="o"><div class="ti {{o.k}}" style="padding: 28px; border-radius: 28px; background: var(--paper); box-sizing: border-box"><div style="font-size: 14px; font-weight: 600; color: var(--primary-2)">{{o.tag}}</div><div class="h" style="font-size: 32px; margin-top: 10px">{{o.n}}</div><div style="margin-top: 14px; font-size: 15px; line-height: 1.55; color: var(--muted)">{{o.a1}}<br>{{o.a2}}</div></div></rk-each>
 </div>
 </section>
@@ -66,7 +66,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--primary-2)}
 <div class="w" style="padding-top: clamp(72px,9vw,128px); padding-bottom: 36px">
 <h2 class="h" style="font-size: clamp(52px, 8.4vw, 136px)">Let's get your <span class="s">order moving.</span></h2>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 44px"><a class="b p" href="mailto:Orders@RKRnet.com">Place an order<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="b" href="mailto:Quotes@RKRnet.com" style="background: #FFFFFF">Get a project quote</a><a class="b" href="region.html" style="background: #FFFFFF">Find your rep</a></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin-top: 80px; padding-top: 32px; border-top: 1.5px solid var(--ink); font-size: 16px; line-height: 1.6">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 32px; margin-top: 80px; padding-top: 32px; border-top: 1.5px solid var(--ink); font-size: 16px; line-height: 1.6">
 <div><div style="font-weight: 600">Main office &amp; warehouse</div>4600 Grape Street<br>Denver, CO 80216</div>
 <div><div style="font-weight: 600">Phone</div><a href="tel:+13033217610">(303) 321-7610</a><br>Toll free <a href="tel:+18005252079">(800) 525-2079</a></div>
 <div><div style="font-weight: 600">Hours</div>Monday to Friday<br>7:30 AM to 4:30 PM MST</div>
@@ -78,7 +78,7 @@ a{color:var(--ink);text-decoration:none}a:hover{color:var(--primary-2)}
 </div>
 </template>
 <noscript><p style="padding:24px;font-family:sans-serif">This page needs JavaScript turned on.</p></noscript>
-<script src="../site.js?v=8ac64a6dab"></script>
+<script src="../site.js?v=87975b6a8b"></script>
 <script>
 class Component extends RKR.Page {
   renderVals() {

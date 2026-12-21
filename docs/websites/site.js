@@ -116,6 +116,50 @@
   Page.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
   
 
+  /* Phones and upright tablets: the navigation folds into a Menu button.
+     The data-fx-* names survive a re-render, so an open menu stays open when a filter is clicked. */
+  function setMenu(nav, open) {
+    if (open) nav.setAttribute('data-fx-open', ''); else nav.removeAttribute('data-fx-open');
+    var btn = nav.querySelector('.rkr-menu');
+    if (!btn) return;
+    btn.setAttribute('aria-expanded', String(!!open));
+    var t = btn.querySelector('.rkr-menu__text');
+    if (t) t.textContent = open ? 'Close' : 'Menu';
+  }
+  function wireMenu(nav) {
+    var btn = nav.querySelector('.rkr-menu');
+    if (btn && !btn.__wired) {
+      btn.__wired = true;
+      btn.addEventListener('click', function (ev) { ev.stopPropagation(); setMenu(nav, !nav.hasAttribute('data-fx-open')); });
+    }
+    if (nav.__wired) return;
+    nav.__wired = true;
+    nav.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
+      if (a && nav.hasAttribute('data-fx-open')) setMenu(nav, false);
+    });
+    nav.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || !nav.hasAttribute('data-fx-open')) return;
+      setMenu(nav, false);
+      var b = nav.querySelector('.rkr-menu');
+      if (b) b.focus();
+    });
+  }
+  function foldNav(nav) {
+    if (!nav) return;
+    nav.setAttribute('data-fx-fold', '');
+    if (!nav.querySelector('.rkr-menu')) {
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rkr-menu';
+      btn.innerHTML = '<span class="rkr-menu__bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="rkr-menu__text">Menu</span>';
+      var first = nav.firstElementChild;
+      nav.insertBefore(btn, first ? first.nextSibling : null);
+    }
+    wireMenu(nav);
+    setMenu(nav, nav.hasAttribute('data-fx-open'));
+  }
+
   function mount(Component) {
     var tpl = doc.getElementById('page-template'), app = doc.getElementById('app');
     if (!tpl || !app) return;
@@ -127,6 +171,7 @@
       for (var i = 0; i < kids.length; i++) build(kids[i], vals, out);
       if (!mounted) { for (var k = 0; k < out.length; k++) app.appendChild(out[k]); }
       else morph(app, out);
+      try { foldNav(app.querySelector('nav')); } catch (e) { /* the full navigation still shows */ }
     };
     inst.__render();
     mounted = true;
@@ -246,9 +291,12 @@
       var wrap = app.firstElementChild;
       if (wrap) { var cs = getComputedStyle(wrap); sticky.style.fontFamily = cs.fontFamily; sticky.style.color = cs.color; }
       var copy = nav.cloneNode(true);
-      var links = copy.querySelectorAll('a');
+      copy.removeAttribute('data-fx-open');
+      var links = copy.querySelectorAll('a,button');
       for (var l = 0; l < links.length; l++) links[l].tabIndex = -1;
       sticky.appendChild(copy);
+      wireMenu(copy);
+      setMenu(copy, false);
       doc.body.appendChild(sticky);
     }
 
@@ -270,8 +318,9 @@
         var show = nav.getBoundingClientRect().bottom < barH - 4;
         sticky.classList.toggle('is-on', show);
         sticky.setAttribute('aria-hidden', String(!show));
-        var ls = sticky.querySelectorAll('a');
+        var ls = sticky.querySelectorAll('a,button');
         for (var i = 0; i < ls.length; i++) ls[i].tabIndex = show ? 0 : -1;
+        if (!show && sticky.firstElementChild && sticky.firstElementChild.hasAttribute('data-fx-open')) setMenu(sticky.firstElementChild, false);
       }
       top.classList.toggle('is-on', y > window.innerHeight * 0.9);
     }
