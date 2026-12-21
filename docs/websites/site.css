@@ -1,0 +1,148 @@
+/* RKR website concepts: preview bar, compact navigation and motion layer.
+   Shared by websites A, B and C. Site colors come from the --* variables
+   that the palette switcher sets on <html>. */
+
+:root { --rkr-bar-h: 52px; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--rkr-bar-h) + 76px); -webkit-text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: var(--pop, #ffd166); color: var(--ink, #111); }
+#app img { max-width: 100%; }
+#app a, #app button { -webkit-tap-highlight-color: transparent; }
+#app a:focus-visible, #app button:focus-visible, .rkr-nav a:focus-visible {
+  outline: 3px solid var(--accent, var(--primary, #1d5fa8)); outline-offset: 3px; border-radius: 4px;
+}
+#app button { font-family: inherit; }
+
+/* Smooth cross-fade between pages where the browser supports it. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: rkr-out .22s ease both; }
+::view-transition-new(root) { animation: rkr-in .34s ease both; }
+@keyframes rkr-out { to { opacity: 0; } }
+@keyframes rkr-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Preview bar ---------- */
+.rkr-bar {
+  position: sticky; top: 0; z-index: 9999; view-transition-name: rkr-bar;
+  display: flex; align-items: center; gap: 8px 16px; min-height: 52px; box-sizing: border-box;
+  padding: 7px clamp(12px, 3vw, 28px);
+  background: rgba(11, 19, 32, .94); color: #e8edf5;
+  -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px);
+  font: 500 13.5px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: 0; text-transform: none;
+  box-shadow: 0 10px 30px rgba(8, 14, 24, .22);
+}
+.rkr-bar__back { color: #e8edf5; text-decoration: none; font-weight: 600; white-space: nowrap; padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, .08); transition: background .25s, transform .25s; }
+.rkr-bar__back:hover { background: rgba(255, 255, 255, .18); color: #fff; transform: translateX(-2px); }
+.rkr-bar__label { margin-left: auto; color: #aab6c8; white-space: nowrap; }
+.rkr-bar__group { display: flex; gap: 6px; align-items: center; min-width: 0; padding: 4px 2px; overflow-x: auto; scrollbar-width: none; }
+.rkr-bar__group::-webkit-scrollbar { display: none; }
+.rkr-bar__sw { flex: none; }
+.rkr-bar__sw {
+  display: inline-flex; align-items: center; gap: 0; padding: 5px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1.5px transparent;
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, background .25s;
+}
+.rkr-bar__sw span { display: block; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(11, 19, 32, .9); }
+.rkr-bar__sw span + span { margin-left: -5px; }
+.rkr-bar__sw:hover { transform: translateY(-2px) scale(1.06); background: rgba(255, 255, 255, .16); }
+.rkr-bar__sw[aria-checked="true"] { background: #fff; box-shadow: inset 0 0 0 1.5px #fff, 0 6px 18px rgba(0, 0, 0, .35); }
+.rkr-bar__sw:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rkr-bar__name { min-width: 9.5em; font-weight: 650; color: #fff; white-space: nowrap; }
+.rkr-bar__site { color: #aab6c8; white-space: nowrap; padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, .16); }
+.rkr-bar__short { display: none; }
+.rkr-bar__progress {
+  position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; transform-origin: 0 50%; transform: scaleX(0);
+  background: var(--accent, var(--primary, #ed7407)); pointer-events: none;
+}
+@media (max-width: 900px) {
+  .rkr-bar__site { display: none; }
+  .rkr-bar__name { min-width: 0; }
+}
+@media (max-width: 640px) {
+  .rkr-bar { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .rkr-bar__long, .rkr-bar__name { display: none; }
+  .rkr-bar__short { display: inline; }
+  .rkr-bar__back { padding: 8px 10px; }
+  .rkr-bar__group { gap: 4px; }
+  .rkr-bar__sw { padding: 4px; }
+  .rkr-bar__sw span { width: 13px; height: 13px; }
+}
+
+/* ---------- Compact navigation that follows the page ---------- */
+.rkr-nav {
+  position: fixed; left: 0; right: 0; top: var(--rkr-bar-h); z-index: 9000;
+  background: var(--rkr-nav-bg, #fff);
+  box-shadow: 0 1px 0 rgba(var(--ink-rgb, 19, 40, 72), .1), 0 14px 34px rgba(var(--ink-rgb, 19, 40, 72), .12);
+  transform: translateY(-115%); opacity: 0; visibility: hidden;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s, visibility 0s .45s;
+}
+.rkr-nav.is-on { transform: none; opacity: 1; visibility: visible; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+.rkr-nav nav { padding-top: 9px !important; padding-bottom: 9px !important; }
+.rkr-nav nav img { height: 38px !important; }
+.rkr-nav nav > div:last-child { align-items: center !important; }
+.rkr-nav nav > div:last-child a[style*="min-height"] { min-height: 40px !important; }
+html[data-site="c"] .rkr-nav { background: transparent; box-shadow: none; padding: 8px clamp(16px, 3vw, 40px); pointer-events: none; }
+html[data-site="c"] .rkr-nav nav { max-width: 1240px; margin: 0 auto; pointer-events: auto; padding-top: 7px !important; padding-bottom: 7px !important; box-shadow: 0 14px 40px rgba(var(--ink-rgb, 19, 40, 72), .16) !important; }
+@media (max-width: 760px) {
+  .rkr-nav nav { gap: 6px 14px !important; }
+  .rkr-nav nav > div:last-child { display: none !important; }
+  .rkr-nav nav img { height: 30px !important; }
+  .rkr-nav .nv { font-size: 13px !important; gap: 2px 4px !important; }
+  html[data-site="a"] .rkr-nav .nv { gap: 2px 14px !important; }
+}
+
+/* Website A: the big figures in the stats strip scale down on tablets so they stay inside their cells. */
+html[data-site="a"] #app [style*="font-size: 84px"] { font-size: clamp(52px, 7vw, 84px) !important; }
+
+/* ---------- Back to top ---------- */
+.rkr-top {
+  position: fixed; right: clamp(14px, 3vw, 28px); bottom: clamp(14px, 3vw, 28px); z-index: 8000;
+  width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--ink, #132848); color: #fff; box-shadow: 0 14px 34px rgba(var(--ink-rgb, 19, 40, 72), .32);
+  opacity: 0; visibility: hidden; transform: translateY(14px) scale(.9);
+  transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s, background .3s, color .3s;
+}
+.rkr-top.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .2, 1), background .3s, color .3s; }
+.rkr-top:hover { background: var(--accent, var(--primary, #ed7407)); color: var(--rkr-top-ink, #fff); transform: translateY(-4px); }
+.rkr-top:focus-visible { outline: 3px solid var(--accent, var(--primary, #ed7407)); outline-offset: 3px; }
+
+/* ---------- Motion ---------- */
+/* Cards rise in one after another. The attribute is removed when the move ends,
+   so each card's own hover effect takes over again. */
+[data-fx="pre"] { opacity: 0; transform: translateY(28px); }
+[data-fx="in"] {
+  opacity: 1; transform: none;
+  transition: opacity .7s ease, transform .8s cubic-bezier(.2, .8, .2, 1) !important;
+  transition-delay: calc(var(--fx-i, 0) * 70ms) !important;
+}
+/* Colors glide when a palette is picked. */
+html.rkr-swapping #app *, html.rkr-swapping #app *::before, html.rkr-swapping #app *::after, html.rkr-swapping body, html.rkr-swapping .rkr-nav {
+  transition: background-color .5s ease, color .5s ease, border-color .5s ease, box-shadow .5s ease, -webkit-text-stroke-color .5s ease !important;
+}
+/* Small touches shared by all three sites. */
+#app a[class], #app button[class] { will-change: auto; }
+#app a[class]:active, #app button[class]:active { transform: translateY(0) scale(.975); transition-duration: .08s; }
+#app .mq:hover { animation-play-state: paused; }
+/* The hero film opens out as the page loads. */
+@keyframes rkr-open { from { clip-path: inset(9% 7% 9% 7% round 28px); opacity: .35; } to { clip-path: inset(0 0 0 0 round 0); opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  #app video[data-hero] { animation: rkr-open 1.5s cubic-bezier(.2, .8, .2, 1) .15s both; }
+  /* Large photos drift slowly as they pass through the screen. */
+  @supports (animation-timeline: view()) {
+    @keyframes rkr-drift { from { transform: scale(1.14) translateY(-5%); } to { transform: scale(1.14) translateY(5%); } }
+    #app img[data-fx-drift] { animation: rkr-drift linear both; animation-timeline: view(); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  [data-fx="pre"] { opacity: 1; transform: none; }
+  .rkr-nav, .rkr-top, .rkr-bar__sw, .rkr-bar__back { transition: none; }
+}
+
+/* Used when a page is captured for a thumbnail. */
+html.rkr-preview .rkr-bar, html.rkr-preview .rkr-nav, html.rkr-preview .rkr-top { display: none !important; }
+html.rkr-preview #app * { animation-timeline: auto !important; animation-duration: .001s !important; animation-delay: 0s !important; }
+html.rkr-preview #app .mq { animation: none !important; }
+html.rkr-preview #app video[data-hero], html.rkr-preview #app img[data-fx-drift] { animation: none !important; }

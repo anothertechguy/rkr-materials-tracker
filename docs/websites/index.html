@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Website Concepts · Paul's Dashboard</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sacramento&display=swap">
+<style>
+  :root {
+    --bg: #f4f6f9; --surface: #ffffff; --ink: #0f1c2e; --ink-2: #4a5a70; --ink-3: #6b7a8d;
+    --line: #e3e8ef; --navy: #0c2949; --accent: #ed7407; --accent-ink: #b85600; --neutral-bg: #eef1f5;
+    --shadow: 0 1px 2px rgba(15,28,46,.06), 0 18px 44px rgba(15,28,46,.07); --shadow-hover: 0 26px 60px rgba(15,28,46,.2);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b131f; --surface: #121d2c; --ink: #eef2f7; --ink-2: #b3c0d1; --ink-3: #8f9fb4;
+      --line: #223145; --navy: #dfe8f3; --accent-ink: #ffa552; --neutral-bg: #1b2839;
+      --shadow: none; --shadow-hover: 0 26px 60px rgba(0,0,0,.5);
+    }
+    .logo { filter: brightness(0) invert(1); }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px 56px; }
+  nav.top { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; padding: 14px 0 0; border-bottom: 3px solid var(--accent); }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); font-weight: 650; font-size: 16px; padding-bottom: 12px; }
+  .logo { height: 34px; width: auto; display: block; }
+  .tabs { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
+  .tabs a { text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px; padding: 9px 14px 12px; border-radius: 8px 8px 0 0; transition: background .2s, color .2s; }
+  .tabs a:hover { color: var(--ink); background: var(--neutral-bg); }
+  .tabs a[aria-current="page"] { background: var(--accent); color: #fff; }
+  .tabs .short { display: none; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+  h1 { font-size: 24px; margin: 22px 0 0; font-weight: 700; letter-spacing: -.01em; color: var(--navy); }
+  .note { position: relative; margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px 16px 28px; box-shadow: var(--shadow); }
+  .note::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
+  .note h2 { margin: 0 0 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3); font-weight: 700; }
+  .note p { margin: 0 0 10px; max-width: 84ch; font-size: 16.5px; }
+  .note ul { margin: 0 0 10px; padding-left: 20px; max-width: 84ch; color: var(--ink-2); }
+  .note li { margin-bottom: 3px; }
+  .note strong { color: var(--ink); }
+  .by { display: inline-block; font: 400 40px/1 "Sacramento", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; color: #1B2F57; white-space: nowrap; transform: rotate(-4deg); transform-origin: left bottom; padding: 4px 6px 0 2px; }
+  .sticky { position: relative; box-sizing: border-box; width: 100%; max-width: 356px; margin: 20px 0 10px 6px; padding: 26px 20px 10px; background: linear-gradient(177deg, #FFF7B8 0%, #FDE77A 100%); color: #3A2E06; font-size: 14.5px; line-height: 1.5; transform: rotate(-1.2deg); border-radius: 2px 2px 3px 16px / 2px 2px 3px 28px; box-shadow: 0 1px 1px rgba(0,0,0,.14), 0 16px 22px -14px rgba(0,0,0,.5); }
+  .sticky::before { content: ""; position: absolute; top: -9px; left: 50%; width: 96px; height: 22px; margin-left: -48px; transform: rotate(1.6deg); background: rgba(233,227,204,.78); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .sticky p { margin: 0 0 8px; max-width: none; font-size: inherit; color: inherit; }
+  .sticky strong { color: #241C02; font-weight: 650; }
+  .sticky .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 46px; }
+  .sticky a.more { color: #5A3D00; font-size: 13px; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; padding-bottom: 8px; }
+  .sticky .by { margin-left: auto; }
+
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 981px) { .intro { grid-template-columns: minmax(0, 1fr) 356px; column-gap: 34px; align-items: start; } .intro > .sticky { margin: 26px 6px 0 0; } }
+  .steps { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--neutral-bg); font-size: 14.5px; color: var(--ink-2); }
+  .steps li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: var(--surface); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .steps strong { color: var(--ink); }
+
+  .site { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center; margin-top: 26px; padding: clamp(16px, 3vw, 30px);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+  .site:nth-of-type(even) .frame { order: 2; }
+  .frame { display: block; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #fff; text-decoration: none; position: relative;
+    box-shadow: 0 10px 30px rgba(15,28,46,.12); transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s; }
+  .frame:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+  .chrome { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #e9edf3; border-bottom: 1px solid #d6dde7; }
+  .chrome i { width: 10px; height: 10px; border-radius: 50%; background: #c3ccd8; }
+  .chrome b { margin: 0 auto; padding: 3px 44px; border-radius: 6px; background: #fff; color: #5b6b80; font-size: 11.5px; font-weight: 600; letter-spacing: .01em; transform: translateX(-17px); }
+  .shot { display: block; position: relative; aspect-ratio: 16 / 10.5; overflow: hidden; container-type: size; background: #fff; }
+  .shot img { display: block; width: 100%; height: auto; transform: translateY(0); transition: transform 1.4s cubic-bezier(.3,.1,.2,1); will-change: transform; }
+  .open-tag { position: absolute; right: 12px; bottom: 12px; padding: 8px 13px; border-radius: 999px; background: rgba(12,41,73,.94); color: #fff; font-size: 13px; font-weight: 650; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+  .frame:hover .open-tag, .frame:focus-visible .open-tag { opacity: 1; transform: none; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .frame:hover .shot img { transform: translateY(calc(-100% + 100cqh)); transition: transform 14s linear .25s; }
+  }
+  .kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--accent-ink); }
+  .kicker b { width: 30px; height: 30px; border-radius: 9px; background: var(--navy); color: var(--surface); display: grid; place-items: center; font-size: 15px; letter-spacing: 0; }
+  .info h2 { margin: 10px 0 6px; font-size: clamp(24px, 3vw, 32px); line-height: 1.12; letter-spacing: -.02em; color: var(--navy); }
+  .info p { margin: 0 0 14px; color: var(--ink-2); max-width: 46ch; }
+  .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 700; margin: 14px 0 7px; }
+  .pal { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pal a { display: inline-flex; align-items: center; padding: 6px; border-radius: 999px; background: var(--neutral-bg); border: 1px solid var(--line); text-decoration: none; transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s; }
+  .pal a:hover { transform: translateY(-3px) scale(1.06); border-color: var(--accent); box-shadow: 0 8px 18px rgba(15,28,46,.14); }
+  .pal i { width: 19px; height: 19px; border-radius: 50%; box-shadow: 0 0 0 2px var(--neutral-bg); }
+  .pal i + i { margin-left: -6px; }
+  .pages { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pages a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); font-size: 13.5px; font-weight: 600; text-decoration: none; transition: border-color .2s, color .2s, background .2s; }
+  .pages a:hover { border-color: var(--accent); color: var(--ink); background: var(--neutral-bg); }
+  .cta { display: inline-flex; align-items: center; gap: 9px; margin-top: 20px; padding: 13px 20px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15.5px; text-decoration: none;
+    box-shadow: 0 8px 20px rgba(237,116,7,.28); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(237,116,7,.36); }
+  .cta svg { width: 17px; height: 17px; transition: transform .25s; }
+  .cta:hover svg { transform: translate(2px, -2px); }
+  .newtab { display: block; margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+  footer { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+  footer p { margin: 0 0 6px; max-width: 900px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sticky, .steps, .site { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+    .steps { animation-delay: .08s; } .site:nth-of-type(1) { animation-delay: .14s; } .site:nth-of-type(2) { animation-delay: .2s; } .site:nth-of-type(3) { animation-delay: .26s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  }
+  @media (max-width: 860px) {
+    .wrap { padding: 0 12px 36px; }
+    .tabs { margin-left: 0; width: 100%; flex-wrap: nowrap; } .tabs a { padding: 8px 12px 10px; white-space: nowrap; } .tabs .long { display: none; } .tabs .short { display: inline; } .brand { padding-bottom: 4px; }
+    .note { padding: 16px 16px 12px 20px; } .note p { font-size: 16px; }
+    .steps { grid-template-columns: 1fr; }
+    .site { grid-template-columns: minmax(0, 1fr); border-radius: 16px; } .site:nth-of-type(even) .frame { order: 0; }
+    .open-tag { opacity: 1; transform: none; }
+    .cta { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Dashboard">
+    <a class="brand" href="../"><img class="logo" src="../assets/rkr-logo.png" alt="RKR" width="101" height="34"><span>Paul's Dashboard</span></a>
+    <div class="tabs">
+      <a href="../prices/"><span class="long">Material Prices</span><span class="short">Prices</span></a>
+      <a href="../signature/"><span class="long">Email Signature</span><span class="short">Signature</span></a>
+      <a href="../websites/" aria-current="page"><span class="long">Website Concepts</span><span class="short">Websites</span></a>
+    </div>
+  </nav>
+
+  <div class="intro">
+  <div>
+  <h1>Website Concepts</h1>
+  <ol class="steps" aria-label="How to look through them">
+    <li><span><strong>Click a website</strong> below. The full site opens in a new tab.</span></li>
+    <li><span><strong>Click around</strong> its five pages: home, manufacturers, sales region, staff and contact.</span></li>
+    <li><span><strong>Try the colors.</strong> Use the color buttons in the dark bar at the top of each site.</span></li>
+  </ol>
+  </div>
+  <aside class="sticky" aria-label="A note from Sean">
+    <p>Paul and Sergio, <strong>these three are mock-ups.</strong> We haven't talked through structure, colors or content yet, so nothing here is decided.</p>
+    <p>Fonts, colors, layout, wording and photos can all change. Tell me what you like and don't like.</p>
+    <div class="foot"><span class="by" role="img" aria-label="Signed, Sean">Sean</span></div>
+  </aside>
+  </div>
+
+  <section class="site" id="website-a" aria-labelledby="a-h">
+    <a class="frame" href="a/" target="_blank" rel="noopener" aria-label="Open Website A in a new tab">
+      <span class="chrome" aria-hidden="true"><i></i><i></i><i></i><b>Website A</b></span>
+      <span class="shot"><img src="previews/website-a.jpg" alt="Website A home page" width="880" height="5010"></span>
+      <span class="open-tag" aria-hidden="true">Open full site ↗</span>
+    </a>
+    <div class="info">
+      <span class="kicker"><b aria-hidden="true">A</b>Website A</span>
+      <h2 id="a-h">Bold and industrial</h2>
+      <p>Heavy, tall headlines, square edges and a parts-counter feel. Navy with a strong orange accent. The line card and "what do you need today" sit right up front.</p>
+      <div class="lbl">Five color sets, click one to open the site in it</div>
+      <div class="pal" data-site="a"></div>
+      <div class="lbl">Pages</div>
+      <div class="pages">
+        <a href="a/" target="_blank" rel="noopener">Home</a><a href="a/manufacturers.html" target="_blank" rel="noopener">Manufacturers</a><a href="a/region.html" target="_blank" rel="noopener">Sales region</a><a href="a/staff.html" target="_blank" rel="noopener">Staff</a><a href="a/contact.html" target="_blank" rel="noopener">Contact</a>
+      </div>
+      <a class="cta" href="a/" target="_blank" rel="noopener">Open Website A <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      <span class="newtab">Opens in a new tab</span>
+    </div>
+  </section>
+
+  <section class="site" id="website-b" aria-labelledby="b-h">
+    <a class="frame" href="b/" target="_blank" rel="noopener" aria-label="Open Website B in a new tab">
+      <span class="chrome" aria-hidden="true"><i></i><i></i><i></i><b>Website B</b></span>
+      <span class="shot"><img src="previews/website-b.jpg" alt="Website B home page" width="880" height="4372" loading="lazy"></span>
+      <span class="open-tag" aria-hidden="true">Open full site ↗</span>
+    </a>
+    <div class="info">
+      <span class="kicker"><b aria-hidden="true">B</b>Website B</span>
+      <h2 id="b-h">Warm and personal</h2>
+      <p>Softer, rounded shapes with a touch of italic serif in the headlines. Green with a coral accent. It asks visitors who they are and points them the right way.</p>
+      <div class="lbl">Five color sets, click one to open the site in it</div>
+      <div class="pal" data-site="b"></div>
+      <div class="lbl">Pages</div>
+      <div class="pages">
+        <a href="b/" target="_blank" rel="noopener">Home</a><a href="b/manufacturers.html" target="_blank" rel="noopener">Manufacturers</a><a href="b/region.html" target="_blank" rel="noopener">Sales region</a><a href="b/staff.html" target="_blank" rel="noopener">Staff</a><a href="b/contact.html" target="_blank" rel="noopener">Contact</a>
+      </div>
+      <a class="cta" href="b/" target="_blank" rel="noopener">Open Website B <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      <span class="newtab">Opens in a new tab</span>
+    </div>
+  </section>
+
+  <section class="site" id="website-c" aria-labelledby="c-h">
+    <a class="frame" href="c/" target="_blank" rel="noopener" aria-label="Open Website C in a new tab">
+      <span class="chrome" aria-hidden="true"><i></i><i></i><i></i><b>Website C</b></span>
+      <span class="shot"><img src="previews/website-c.jpg" alt="Website C home page" width="880" height="3734" loading="lazy"></span>
+      <span class="open-tag" aria-hidden="true">Open full site ↗</span>
+    </a>
+    <div class="info">
+      <span class="kicker"><b aria-hidden="true">C</b>Website C</span>
+      <h2 id="c-h">Bright and modern</h2>
+      <p>Wide, rounded headlines and big tiles, like an app. Electric blue with a lime accent. "Find your rep" is on the home page, one click per state.</p>
+      <div class="lbl">Five color sets, click one to open the site in it</div>
+      <div class="pal" data-site="c"></div>
+      <div class="lbl">Pages</div>
+      <div class="pages">
+        <a href="c/" target="_blank" rel="noopener">Home</a><a href="c/manufacturers.html" target="_blank" rel="noopener">Manufacturers</a><a href="c/region.html" target="_blank" rel="noopener">Sales region</a><a href="c/staff.html" target="_blank" rel="noopener">Staff</a><a href="c/contact.html" target="_blank" rel="noopener">Contact</a>
+      </div>
+      <a class="cta" href="c/" target="_blank" rel="noopener">Open Website C <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      <span class="newtab">Opens in a new tab</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Hover over a preview to scroll through the home page. These are design concepts, not the live rkrnet.com.</p>
+  </footer>
+</div>
+
+<script src="palettes.js"></script>
+<script>
+(function () {
+  /* If a picture fails to load (a dropped connection, say), ask for it again a few times. */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG') return;
+    var n = t.__tries || 0, src = t.getAttribute('src');
+    if (!src || n >= 3) return;
+    t.__tries = n + 1;
+    setTimeout(function () { if (t.getAttribute('src') === src) t.setAttribute('src', src); }, [800, 2500, 6000][n]);
+  }, true);
+})();
+(() => {
+  const all = window.RKR_PALETTES || {};
+  document.querySelectorAll(".pal").forEach((box) => {
+    const id = box.dataset.site;
+    (all[id] || []).forEach((p, i) => {
+      const a = document.createElement("a");
+      a.href = id + "/?palette=" + i; a.target = "_blank"; a.rel = "noopener";
+      a.title = p.name; a.setAttribute("aria-label", "Open Website " + id.toUpperCase() + " in " + p.name);
+      p.swatch.forEach((c) => { const d = document.createElement("i"); d.style.background = c; a.appendChild(d); });
+      box.appendChild(a);
+    });
+    if (!box.children.length) { box.hidden = true; box.previousElementSibling.hidden = true; }
+  });
+})();
+</script>
+</body>
+</html>
