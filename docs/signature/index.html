@@ -234,13 +234,11 @@
     const phones = [["Mobile", phone(val("mobile"))], ["Office", phone(val("office"))], ["Toll free", phone(val("toll"))]].filter((p) => p[1]);
     const row = (html, style) => `<tr><td style="${F}${style}">${html}</td></tr>`;
     const sep = `<span style="color:#9aa7b6;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>`;
-    // Between phone numbers: the last space is an ordinary one, so on a narrow screen the line breaks after a divider, not inside a number's label.
-    const sepWrap = `<span style="color:#9aa7b6;">&nbsp;&nbsp;|&nbsp;</span> `;
     const rows = [];
     rows.push(row(`<strong>${esc(name)}</strong>${cred ? `, ${esc(cred)}` : ""}`, `font-size:16px;line-height:20px;color:${B.navy};font-weight:bold;padding:0 0 2px 0;`));
     if (title) rows.push(row(esc(title), `font-size:13px;line-height:18px;color:${B.gray};padding:0 0 6px 0;`));
     else rows.push(row("&nbsp;", "font-size:4px;line-height:4px;padding:0;"));
-    if (phones.length) rows.push(row(phones.map(([l, p]) => `<span style="white-space:nowrap;"><b style="font-weight:bold;color:${B.label};"><span style="font-weight:bold;color:${B.label};">${l}:</span></b>&nbsp;${p.href ? link(p.href, p.text, B.navy) : esc(p.text)}</span>`).join(sepWrap), `font-size:13px;line-height:19px;color:${B.navy};`));
+    if (phones.length) rows.push(row(phones.map(([l, p]) => `<span style="white-space:nowrap;"><b style="font-weight:bold;color:${B.label};"><span style="font-weight:bold;color:${B.label};">${l}:</span></b> ${p.href ? link(p.href, p.text, B.navy) : esc(p.text)}</span>`).join(sep), `font-size:13px;line-height:19px;color:${B.navy};`));
     const web = [email ? link("mailto:" + email, email, B.navy) : "", link(B.site, B.siteLabel, B.navy)].filter(Boolean).join(sep);
     rows.push(row(web, `font-size:13px;line-height:19px;color:${B.navy};`));
     const addr = [val("street"), val("city")].filter(Boolean).join(", ");
