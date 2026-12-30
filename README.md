@@ -57,4 +57,4 @@ Each concept is a five-page static site (home, manufacturers, sales region, staf
 
 - The feeds are public delayed quotes, not a licensed exchange data contract. For contractual use, a licensed feed (for example Barchart or a CME data vendor) replaces the three fetch functions; nothing else changes.
 - The update loop runs on GitHub's free hosted runners. If GitHub Actions itself is down, updates pause and the page says so. A Cloudflare Worker cron trigger is the sturdier trigger if this ever becomes business-critical.
-- Period changes (1W, 1M, 3M, YTD) use the front-month continuous series, so a contract roll is included in the change.
+- Period changes (1W, 1M, 3M, YTD) use the front-month continuous series, so a contract roll is included in the change. When a roll falls inside the 1-week window, the card says so.

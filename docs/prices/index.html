@@ -373,7 +373,10 @@
     const defs = i.kind === "index" ? [["1 year", p.y1]] : [["1 week", p.w1], ["1 month", p.m1], ["3 months", p.m3], ["YTD", p.ytd]];
     const cells = defs.filter((x) => x[1]).map(([label, v]) =>
       `<div title="From ${esc(money(i, v.base))} on ${esc(shortDate(v.from))}"><dt>${label}</dt><dd>${arrow(v.pct)} ${signed(v.pct, 1)}%</dd></div>`);
-    return cells.length ? `<dl class="periods">${cells.join("")}</dl>` + (i.contract ? '<p class="pnote">Each change is measured from the front-month price on that date.</p>' : "") : "";
+    // When the front month changed after the 1-week starting date, that figure compares two contract months. Say so.
+    const r = i.rolled, rolledInWeek = r && p.w1 && r.on > p.w1.from && i.contract && r.to === i.contract.label;
+    const rollNote = rolledInWeek ? ` The front month moved from ${esc(r.from)} to ${esc(r.to)} on ${esc(shortDate(r.on))}, so the 1-week change compares two different contract months.` : "";
+    return cells.length ? `<dl class="periods">${cells.join("")}</dl>` + (i.contract ? `<p class="pnote">Each change is measured from the front-month price on that date.${rollNote}</p>` : "") : "";
   }
 
   function detail(i) {
@@ -425,7 +428,7 @@
   // Notes to the reviewer about what each card covers. They come off at launch.
   const CARD_NOTES = {
     copper: "<b>COMEX is the exchange.</b> I track its copper and aluminum because they drive plumbing and heating costs. Gold and silver can be added.",
-    aluminum: "<b>Trades lightly,</b> so this price can sit still for hours and often shows the last official settlement. The chart starts today and fills in day by day.",
+    aluminum: "<b>Trades lightly,</b> so this price can sit still for hours and often shows the last official settlement. The chart starts on Dec 18, 2026 and fills in day by day.",
     scrap_ferrous: "<b>All iron and steel scrap combined,</b> as one national index. Not a dollars-per-ton price. Single grades can be broken out.",
     scrap_copper: "<b>No. 1 copper, No. 2 copper and brass scrap combined,</b> as one index. Each can be shown on its own.",
     resin: "<b>Not a PVC or ABS price.</b> All thermoplastic resins together: polyethylene, polypropylene, PVC, ABS and others.",

@@ -31,6 +31,8 @@ const TIN_BAND = 0.05; // LME cash settlement vs. LME screen price
 const HRC_BAND = 0.02; // thin market: last trade vs. settlement
 const MAX_SINGLE_SOURCE_JUMP = 0.15;
 const BLS_REFRESH_HOURS = 6;
+// Front-month changes that happened just before the script began recording them.
+const RECENT_ROLLS = { hrc: { on: "2026-12-29", from: "Dec 2026", to: "Jan 2027" } };
 const MONTH_CODES = "FGHJKMNQUVXZ";
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -609,10 +611,19 @@ async function main() {
 
   const instruments = [];
   for (const f of FUTURES) {
-    const inst = buildFuture(f, tv, cnbc, fv[f.id], prev(f.id), now);
+    const before = prev(f.id);
+    const inst = buildFuture(f, tv, cnbc, fv[f.id], before, now);
     if (inst.value !== null && inst.status !== "held") {
       history[f.id] = futureHistory(inst, fv[f.id], history[f.id]);
       inst.periods = periodChanges(history[f.id].filter((p) => p[0] < inst.asOf), inst.value, inst.asOf);
+      // Remember the latest change of front month, so the page can say when the 1-week
+      // change compares two different contract months.
+      if (inst.contract) {
+        const known = (before && before.rolled) || RECENT_ROLLS[f.id] || null;
+        if (before && before.contract && before.contract.key !== inst.contract.key)
+          inst.rolled = { on: inst.asOf, from: before.contract.label, to: inst.contract.label };
+        else if (known && known.to === inst.contract.label) inst.rolled = known;
+      }
     }
     instruments.push(inst);
   }
