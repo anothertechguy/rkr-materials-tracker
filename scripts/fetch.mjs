@@ -45,6 +45,9 @@ const note = (source, message) => {
 // Test switches, used only by scripts/selftest.mjs. Never set in production.
 const TEST_OFFLINE = process.env.RKR_TEST_OFFLINE === "1";
 const TEST_SKEW = process.env.RKR_TEST_SKEW || "";
+const TEST_DOWN = (process.env.RKR_TEST_DOWN || "").split(",").filter(Boolean); // feeds to fail: tradingview, cnbc, finviz
+const TEST_NO_NAMED = process.env.RKR_TEST_NO_NAMED === "1"; // CNBC without its month-named symbols
+const testDown = (name) => { if (TEST_DOWN.includes(name)) throw new Error("down (test)"); };
 
 async function request(url, opts = {}, attempts = 3) {
   if (TEST_OFFLINE) throw new Error("offline (test)");
@@ -83,6 +86,16 @@ const readJson = (file, fallback) => {
     return fallback;
   }
 };
+// When the last trade happened, from CNBC's stamp. CNBC stamps some evening-session
+// trades with the next day's date, which reads as a time in the future, and sends a
+// date with no clock time just after midnight. Neither is shown as a trade time.
+const lastSeen = (lastTime, now, fallbackDay) => {
+  const day = (lastTime || "").slice(0, 10);
+  if (!lastTime || !lastTime.includes("T")) return { day: day || fallbackDay, time: null };
+  const ms = Date.parse(lastTime.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
+  if (!Number.isFinite(ms) || ms > now.getTime() + 5 * 60000) return { day: fallbackDay, time: null };
+  return { day, time: new Date(ms).toISOString() };
+};
 const ym = (year, month) => `${year}-${String(month).padStart(2, "0")}`;
 const contractLabel = (key) => {
   const [y, m] = key.split("-").map(Number);
@@ -93,10 +106,13 @@ const contractLabel = (key) => {
 
 // Futures roots. `tv` is the TradingView exchange:root, `cnbc` the CNBC chain,
 // `fv` the Finviz ticker. All three show exchange data, 10 minutes delayed.
+// `months` asks CNBC for that many contract months by name as well (@HRC27F is
+// January 2027), because its numbered chain can start a month after the nearest
+// contract. Aluminum has no month-named symbols on CNBC.
 const FUTURES = [
   {
     id: "copper", name: "Copper", sub: "COMEX copper futures", group: "Metals",
-    tv: "COMEX:HG", cnbc: "@HG", fv: "HG", unit: "USD / lb", decimals: 4, chain: 4,
+    tv: "COMEX:HG", cnbc: "@HG", fv: "HG", unit: "USD / lb", decimals: 4, chain: 4, months: 6,
     ref: "https://www.cmegroup.com/markets/metals/base/copper.html",
   },
   {
@@ -108,23 +124,26 @@ const FUTURES = [
     ref: "https://www.cmegroup.com/markets/metals/base/aluminum.html",
   },
   {
+    // CNBC's numbered chain starts a month after the nearest steel contract, so the
+    // nearest month is read by name (months). Thinly traded, so no live re-read (noLive).
     id: "hrc", name: "HRC Steel", sub: "U.S. Midwest hot-rolled coil futures (CRU)", group: "Metals",
-    tv: "COMEX:HRC", cnbc: "@HRC", fv: "HRC", unit: "USD / short ton", decimals: 0, chain: 4,
+    tv: "COMEX:HRC", cnbc: "@HRC", fv: "HRC", unit: "USD / short ton", decimals: 0, chain: 4, months: 6, noLive: true,
     ref: "https://www.cmegroup.com/markets/metals/ferrous/hrc-steel.html",
   },
   {
     id: "wti", name: "Crude Oil (WTI)", sub: "NYMEX light sweet crude futures", group: "Energy",
-    tv: "NYMEX:CL", cnbc: "@CL", fv: "CL", unit: "USD / barrel", decimals: 2, chain: 3,
+    tv: "NYMEX:CL", cnbc: "@CL", fv: "CL", unit: "USD / barrel", decimals: 2, chain: 3, months: 6,
     ref: "https://www.cmegroup.com/markets/energy/crude-oil/light-sweet-crude.html",
   },
   {
     id: "brent", name: "Crude Oil (Brent)", sub: "ICE Brent crude futures", group: "Energy",
-    tv: "ICEEUR:BRN", cnbc: "@LCO", fv: "QA", unit: "USD / barrel", decimals: 2, chain: 3,
+    tv: "ICEEUR:BRN", cnbc: "@LCO", fv: "QA", unit: "USD / barrel", decimals: 2, chain: 3, months: 6,
     ref: "https://www.ice.com/products/219/Brent-Crude-Futures",
   },
 ];
 
 async function fetchTradingView(now) {
+  testDown("tradingview");
   const tickers = ["LME:SN1!"];
   const index = {};
   for (const f of FUTURES) {
@@ -161,26 +180,49 @@ async function fetchTradingView(now) {
   return out;
 }
 
-async function fetchCnbc() {
-  const symbols = FUTURES.flatMap((f) => Array.from({ length: f.chain }, (_, i) => `${f.cnbc}.${i + 1}`));
+async function fetchCnbc(now) {
+  testDown("cnbc");
+  const today = etDate(now);
+  const numbered = FUTURES.flatMap((f) => Array.from({ length: f.chain }, (_, i) => `${f.cnbc}.${i + 1}`));
+  const named = FUTURES.flatMap((f) =>
+    Array.from({ length: TEST_NO_NAMED ? 0 : f.months || 0 }, (_, i) => {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
+      return `${f.cnbc}${String(d.getUTCFullYear()).slice(2)}${MONTH_CODES[d.getUTCMonth()]}`;
+    })
+  );
   const url =
     "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=" +
-    encodeURIComponent(symbols.join("|")) +
+    encodeURIComponent([...numbered, ...named].join("|")) +
     "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json";
-  const quotes = JSON.parse(await request(url)).FormattedQuoteResult.FormattedQuote;
+  let quotes = JSON.parse(await request(url)).FormattedQuoteResult.FormattedQuote;
+  if (!Array.isArray(quotes)) quotes = quotes ? [quotes] : [];
   const out = {};
   for (const f of FUTURES) out[f.id] = {};
+  const entry = (q, isNumbered) => ({
+    symbol: q.symbol, name: q.name, last: num(q.last), lastTime: q.last_time || null,
+    settle: num(q.settlePrice), settleDate: q.settleDate || null, prev: num(q.previous_day_closing),
+    expires: q.expiration_date || null, numbered: isNumbered,
+  });
+  // A contract past its last trading day still answers with its final price. Leave it out.
+  const live = (q) => q && q.code === 0 && typeof q.symbol === "string" && num(q.last) !== null && !(q.expiration_date && q.expiration_date < today);
+  // Numbered chain first: the month is read from the name, e.g. "Copper (Mar'27)".
   for (const q of quotes) {
-    if (q.code !== 0 || !q.name) continue;
+    if (!live(q) || !q.name) continue;
     const f = FUTURES.find((x) => q.symbol.startsWith(x.cnbc + "."));
     const m = q.name.match(/\((\w{3})'(\d{2})\)/);
     if (!f || !m) continue;
     const month = MONTH_NAMES.indexOf(m[1]) + 1;
     if (!month) continue;
-    out[f.id][ym(2000 + Number(m[2]), month)] = {
-      symbol: q.symbol, name: q.name, last: num(q.last), lastTime: q.last_time || null,
-      settle: num(q.settlePrice), settleDate: q.settleDate || null, prev: num(q.previous_day_closing),
-    };
+    out[f.id][ym(2000 + Number(m[2]), month)] = entry(q, true);
+  }
+  // Month-named symbols fill in only the months the numbered chain does not carry.
+  for (const q of quotes) {
+    if (!live(q)) continue;
+    const m = q.symbol.match(/^(@[A-Z]+)(\d{2})([FGHJKMNQUVXZ])$/);
+    const f = m && FUTURES.find((x) => x.cnbc === m[1]);
+    if (!f) continue;
+    const key = ym(2000 + Number(m[2]), MONTH_CODES.indexOf(m[3]) + 1);
+    if (!out[f.id][key]) out[f.id][key] = entry(q, false);
   }
   return out;
 }
@@ -190,6 +232,7 @@ async function fetchFinviz() {
   await Promise.all(
     FUTURES.filter((f) => f.fv).map(async (f) => {
       try {
+        testDown("finviz");
         const d = JSON.parse(
           await request(
             `https://finviz.com/api/quote.ashx?aftermarket=0&instrument=futures&patterns=0&premarket=0&ticker=${f.fv}&timeframe=d&type=new`
@@ -300,7 +343,7 @@ function periodChanges(series, value, asOf) {
   };
 }
 
-function buildFuture(f, tv, cnbc, fv, previous) {
+function buildFuture(f, tv, cnbc, fv, previous, now) {
   const base = {
     id: f.id, name: f.name, sub: f.sub, group: f.group, unit: f.unit, decimals: f.decimals,
     cadence: "Exchange futures. Updates every 15 minutes, quotes 10 minutes delayed.",
@@ -308,8 +351,11 @@ function buildFuture(f, tv, cnbc, fv, previous) {
   };
   const hold = (reason) => {
     note(f.id, reason);
-    if (previous && previous.value !== null && previous.value !== undefined)
-      return { ...previous, status: "held", statusNote: reason, checks: base.checks };
+    if (previous && previous.value !== null && previous.value !== undefined) {
+      // The value being kept may itself have been read from one feed only. The page says which.
+      const heldUnverified = previous.status === "single" || (previous.status === "held" && previous.heldUnverified === true);
+      return { ...previous, status: "held", statusNote: reason, checks: base.checks, heldUnverified };
+    }
     return { ...base, value: null, status: "unavailable", statusNote: reason };
   };
 
@@ -329,16 +375,23 @@ function buildFuture(f, tv, cnbc, fv, previous) {
         return same(c.close, front.close) && c.volume === front.volume && same(c.high, front.high) && same(c.low, front.low);
       });
   }
-  if (!key) key = Object.keys(chain).sort()[0] || null;
+  // The first feed did not name a front month. Stay on the month already shown while the
+  // second feed still carries it; otherwise take the first month of its numbered chain.
+  if (!key && previous && previous.contract && chain[previous.contract.key]) key = previous.contract.key;
+  if (!key) key = Object.keys(chain).sort().find((k) => chain[k].numbered) || null;
   if (!key) return hold("Could not identify the front-month contract.");
 
   const t = contracts[key] || null;
   const c = chain[key] || null;
   const v = fv || null;
+  const label = contractLabel(key);
+  const fallbackDay = (t && t.tradeDate) || etDate(now);
+  // The third feed follows one contract month of its own choosing, which can differ from this
+  // one around a roll. Its prior settlement matching ours exactly proves it is on the same month.
+  const thirdOnThisMonth = (prior) => Boolean(v && v.prevClose !== null && prior !== null && same(v.prevClose, prior));
 
-  // Feed A (TradingView) and feed B (CNBC) both carry the same contract month for
-  // most products. For HRC the nearest month is on feed A only, so a contract month
-  // both feeds do carry proves the feed, and feed C checks the price itself.
+  // If the second feed does not carry this month, a month both feeds do carry proves the
+  // first feed, and the third feed checks the price itself.
   const sharedKeys = Object.keys(chain).filter((k) => contracts[k]).sort();
   const refKey = c ? key : sharedKeys.sort((a, b) => (contracts[b].volume || 0) - (contracts[a].volume || 0))[0];
   const refT = refKey ? contracts[refKey] : null;
@@ -358,43 +411,48 @@ function buildFuture(f, tv, cnbc, fv, previous) {
   if (c && t) {
     if (settled) {
       value = c.settle; kind = "settlement"; asOf = settleDate; prev = t.prevSettle;
-      checks.push({ label: `Settlement, ${contractLabel(key)} contract`, a: ["CNBC", c.settle], b: ["TradingView", t.close], pass: true });
+      checks.push({ label: `Settlement, ${label} contract`, a: ["CNBC", c.settle], b: ["TradingView", t.close], pass: true });
       status = "verified";
     } else {
-      value = c.last; kind = "last"; asOf = (c.lastTime || "").slice(0, 10) || t.tradeDate; asOfTime = c.lastTime && c.lastTime.includes("T") ? c.lastTime : null; prev = c.prev;
+      const seen = lastSeen(c.lastTime, now, fallbackDay);
+      value = c.last; kind = "last"; asOf = seen.day; asOfTime = seen.time; prev = c.prev;
       const pass = value !== null && rel(value, t.close) <= LIVE_TOLERANCE;
-      checks.push({ label: `Last trade, ${contractLabel(key)} contract`, a: ["CNBC", c.last], b: ["TradingView", t.close], pass });
-      if (!pass) return hold(`Feeds disagree on the ${contractLabel(key)} contract: ${c.last} vs ${t.close}.`);
+      checks.push({ label: `Last trade, ${label} contract`, a: ["CNBC", c.last], b: ["TradingView", t.close], pass });
+      if (value === null) return hold(`One feed returned no price for the ${label} contract.`);
+      if (!pass) return hold(`Feeds disagree on the ${label} contract: ${c.last} vs ${t.close}.`);
       status = "verified";
     }
     if (c.prev !== null && t.prevSettle !== null && !settled) {
       checks.push({ label: "Prior settlement", a: ["CNBC", c.prev], b: ["TradingView", round(t.prevSettle, 6)], pass: rel(c.prev, t.prevSettle) < 1e-4 });
     }
   } else if (t) {
-    value = t.close; kind = settled ? "settlement" : "last"; asOf = settled ? settleDate : t.tradeDate; prev = t.prevSettle;
+    // Only the first feed carries this month, so its settlement cannot be confirmed here:
+    // the price is always labelled as a last trade.
+    value = t.close; kind = "last"; asOf = t.tradeDate; prev = t.prevSettle;
     if (refT && refC) {
       const a = settled ? refC.settle : refC.last;
       const pass = settled ? true : a !== null && rel(a, refT.close) <= LIVE_TOLERANCE;
       checks.push({ label: `Feed check, ${contractLabel(refKey)} contract`, a: ["CNBC", a], b: ["TradingView", refT.close], pass });
       if (!pass) return hold(`Feeds disagree on the ${contractLabel(refKey)} contract: ${a} vs ${refT.close}.`);
     }
-    if (v && v.prevClose !== null && prev !== null) {
-      const pass = same(v.prevClose, prev);
-      checks.push({ label: `Prior settlement, ${contractLabel(key)} contract`, a: ["Finviz", v.prevClose], b: ["TradingView", round(prev, 6)], pass });
-      if (pass && refT && refC) {
-        status = "verified";
-        statusNote = `The ${contractLabel(key)} contract is carried by one feed. That feed is proven against a second feed on the ${contractLabel(refKey)} contract, and the prior settlement matches a third feed exactly.`;
-      }
-    }
-    if (v && v.last !== null) {
+    const sameMonth = thirdOnThisMonth(prev);
+    if (v && v.prevClose !== null && prev !== null)
+      checks.push({ label: `Prior settlement, ${label} contract`, a: ["Finviz", v.prevClose], b: ["TradingView", round(prev, 6)], pass: sameMonth });
+    // The third feed's price is compared only once it is shown to be on this same month.
+    if (sameMonth && v.last !== null) {
       const pass = rel(v.last, value) <= HRC_BAND;
       checks.push({ label: "Last trade within 2% of this price", a: ["Finviz", v.last], b: ["TradingView", value], pass });
       if (!pass) return hold(`Third feed is ${v.last}, more than 2% from ${value}.`);
-    } else status = "single";
+      if (refT && refC) {
+        status = "verified";
+        statusNote = `The ${label} contract is carried by one feed. That feed is proven against a second feed on the ${contractLabel(refKey)} contract, and the prior settlement matches a third feed exactly.`;
+      }
+    }
   } else {
-    value = c.last; kind = "last"; asOf = (c.lastTime || "").slice(0, 10); asOfTime = c.lastTime; prev = c.prev;
-    if (v && v.last !== null && rel(v.last, value) <= LIVE_TOLERANCE) {
-      checks.push({ label: "Last trade", a: ["CNBC", value], b: ["Finviz", v.last], pass: true });
+    const seen = lastSeen(c.lastTime, now, fallbackDay);
+    value = c.last; kind = "last"; asOf = seen.day; asOfTime = seen.time; prev = c.prev;
+    if (thirdOnThisMonth(prev) && v.last !== null && rel(v.last, value) <= LIVE_TOLERANCE) {
+      checks.push({ label: `Last trade, ${label} contract`, a: ["CNBC", value], b: ["Finviz", v.last], pass: true });
       status = "verified";
     }
   }
@@ -402,10 +460,15 @@ function buildFuture(f, tv, cnbc, fv, previous) {
   if (value === null || !(value > 0)) return hold("Feed returned no usable price.");
   if (c && t && v && v.last !== null) {
     const band = kind === "settlement" ? HRC_BAND : LIVE_TOLERANCE;
-    checks.push({ label: "Third feed, last trade", a: ["Finviz", v.last], b: [kind === "settlement" ? "Settlement" : "CNBC", value], pass: rel(v.last, value) <= band });
+    const pass = rel(v.last, value) <= band;
+    // Listed when it agrees, or when it disagrees while provably on this same month.
+    if (pass || thirdOnThisMonth(prev))
+      checks.push({ label: "Third feed, last trade", a: ["Finviz", v.last], b: [kind === "settlement" ? "Settlement" : "CNBC", value], pass });
   }
   if (status !== "verified") {
-    statusNote = "Only one feed responded. Shown unverified.";
+    statusNote = t && !c && Object.keys(chain).length
+      ? `Only one feed carries the ${label} contract right now. Shown unverified.`
+      : "Only one feed responded. Shown unverified.";
     if (previous && previous.value && rel(value, previous.value) > MAX_SINGLE_SOURCE_JUMP)
       return hold(`Single feed shows ${value}, more than 15% from the last verified ${previous.value}.`);
   }
@@ -418,7 +481,7 @@ function buildFuture(f, tv, cnbc, fv, previous) {
 
   return {
     ...base, value, kind, asOf, asOfTime,
-    contract: { key, label: contractLabel(key), expiration: t ? t.expiration : null },
+    contract: { key, label, expiration: t ? t.expiration : null },
     prev: prev === null ? null : round(prev, 6),
     change: prev ? { abs: round(value - prev, 6), pct: round(((value - prev) / prev) * 100, 2) } : null,
     status, statusNote, curve,
@@ -434,12 +497,21 @@ function buildFuture(f, tv, cnbc, fv, previous) {
 }
 
 function futureHistory(inst, fv, stored) {
-  // Past days: Finviz daily closes (these are settlements). The latest point is our
-  // own verified value, never a third-party "last".
-  const merged = new Map(stored || []);
-  if (fv) for (const [d, v] of fv.bars.slice(-400)) if (d < inst.asOf) merged.set(d, v);
-  if (inst.kind === "settlement") merged.set(inst.asOf, inst.value);
-  return [...merged.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-400);
+  // Past days: Finviz daily closes (these are settlements). A day whose settlement this
+  // script verified itself is marked [date, value, 1] and is never replaced by the third
+  // feed, so the chart agrees with what the card showed that day, also across a contract
+  // roll. The latest point is our own verified value, never a third-party "last".
+  const own = new Set((stored || []).filter((p) => p[2] === 1).map((p) => p[0]));
+  const merged = new Map((stored || []).map((p) => [p[0], p[1]]));
+  if (fv) for (const [d, v] of fv.bars.slice(-400)) if (d < inst.asOf && !own.has(d)) merged.set(d, v);
+  if (inst.kind === "settlement" && inst.status === "verified") {
+    merged.set(inst.asOf, inst.value);
+    own.add(inst.asOf);
+  }
+  return [...merged.entries()]
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+    .slice(-400)
+    .map(([d, v]) => (own.has(d) ? [d, v, 1] : [d, v]));
 }
 
 function buildTin(rows, tvTin, previous, stored) {
@@ -528,14 +600,14 @@ async function main() {
   const settle = (name, p) => p.catch((e) => (note(name, e.message), null));
   const [tv, cnbc, fv, tinRows] = await Promise.all([
     settle("tradingview", fetchTradingView(now)),
-    settle("cnbc", fetchCnbc()),
+    settle("cnbc", fetchCnbc(now)),
     fetchFinviz(),
     settle("westmetall", fetchTin()),
   ]);
 
   const instruments = [];
   for (const f of FUTURES) {
-    const inst = buildFuture(f, tv, cnbc, fv[f.id], prev(f.id));
+    const inst = buildFuture(f, tv, cnbc, fv[f.id], prev(f.id), now);
     if (inst.value !== null && inst.status !== "held") {
       history[f.id] = futureHistory(inst, fv[f.id], history[f.id]);
       inst.periods = periodChanges(history[f.id].filter((p) => p[0] < inst.asOf), inst.value, inst.asOf);

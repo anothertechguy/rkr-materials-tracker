@@ -15,7 +15,7 @@ Static site, no server, no database, no paid services. Four pages under `docs/`:
 |---|---|---|---|
 | Copper | COMEX copper futures, front month, USD/lb | every 15 min, 10-min delayed | CNBC = TradingView, exact at settlement; Finviz as third |
 | Aluminum | COMEX aluminum futures, most active month, USD/metric ton | every 15 min, 10-min delayed | CNBC = TradingView, exact at settlement (Finviz follows a different month, not used) |
-| HRC Steel | CME U.S. Midwest HRC (CRU) futures, nearest month, USD/short ton | every 15 min, 10-min delayed | TradingView; feed proven on a month CNBC also carries; Finviz prior settlement exact |
+| HRC Steel | CME U.S. Midwest HRC (CRU) futures, nearest month, USD/short ton | every 15 min, 10-min delayed | CNBC = TradingView on the same contract month, exact at settlement; Finviz as third when it is on that month |
 | Tin | LME official cash settlement, USD/tonne | once per London business day | Westmetall table vs. LME screen price (5% band) |
 | Crude Oil (WTI, Brent) | NYMEX / ICE futures, front month, USD/barrel | every 15 min, 10-min delayed | CNBC = TradingView, exact at settlement; Finviz as third |
 | Scrap Metal (iron & steel, copper) | BLS producer price indexes WPU1012, WPU102301 | monthly | official source |
@@ -29,6 +29,8 @@ PVC and ABS by grade have no public price. Add licensed or supplier prices to `d
 
 - A futures price is marked **Verified** only when two independent feeds agree: to the tick for settlements, within 1% for delayed last trades.
 - If feeds disagree, the card is **Held** at its last verified value and says why.
+- Two feeds are only ever compared on the same named contract month. Around a monthly contract roll the feeds switch months on different days, so each contract is asked for by name, and a third feed that is still on the old month is left out of the comparison.
+- If only one feed can be read, the card says **One feed only** and is not marked verified.
 - If no market price can be read at all, nothing is published. The page's "Last automatic check" time stops advancing and a banner appears after 90 minutes. After an hour without data the run fails, which emails the repository owner.
 - Every publish is a git commit, so there is a timestamped record of every value the page has ever shown.
 - A failed run emails the repository owner (GitHub's default for failed workflows).
@@ -36,7 +38,7 @@ PVC and ABS by grade have no public price. Add licensed or supplier prices to `d
 - **Refresh now** on the prices page re-reads copper, WTI and Brent from CNBC and TradingView in the visitor's browser and shows a price only when both agree. It never writes to the published files. HRC steel, tin, scrap and resin are not part of the live read.
 - Each card's "Source and checks" drawer shows both numbers and links to the public pages where they can be checked by eye.
 
-Run `node scripts/selftest.mjs` to prove the hold and outage behaviour against live data.
+Run `node scripts/selftest.mjs` to prove the hold, outage, single-feed and contract-roll behaviour against live data. It rewrites `docs/data`; run `git checkout -- docs/data` afterwards.
 
 ## Email signature
 

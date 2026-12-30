@@ -284,6 +284,13 @@
   const money = (i, v, d = i.decimals) => (i.kind === "index" ? "" : "$") + fmt(v, d);
   const num = (v) => { if (v == null || v === "") return null; const n = typeof v === "number" ? v : Number(String(v).replace(/,/g, "")); return Number.isFinite(n) ? n : null; };
   const rel = (a, b) => Math.abs(a - b) / Math.abs(b);
+  // A feed's trade stamp, as a time every browser reads. A stamp with no clock time, or one
+  // dated in the future (the feed sometimes puts the next day's date on evening trades), is not shown.
+  const tradeTime = (s) => {
+    if (!s || !s.includes("T")) return null;
+    const ms = Date.parse(s.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
+    return Number.isFinite(ms) && ms <= Date.now() + 5 * 60000 ? new Date(ms).toISOString() : null;
+  };
   const dayLabel = (iso) => {
     const [y, m, d] = iso.split("-").map(Number);
     return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
@@ -316,14 +323,14 @@
     if (i.liveRead) return '<span class="pill good" title="Read live from two feeds just now; they agree">✓ Verified live</span>';
     if (i.status === "verified") return '<span class="pill good" title="Passed its cross-checks. Open Source and checks for the numbers.">✓ Verified</span>';
     if (i.status === "official") return '<span class="pill neutral" title="Published by the U.S. Bureau of Labor Statistics">Official figure</span>';
-    if (i.status === "held") return '<span class="pill warn">! Held at last verified</span>';
+    if (i.status === "held") return '<span class="pill warn">! Held at last ' + (i.heldUnverified ? "reading" : "verified") + "</span>";
     if (i.status === "single") return '<span class="pill warn">! One feed only</span>';
     return '<span class="pill neutral">No data</span>';
   }
 
   function asOf(i) {
     if (i.kind === "index") return monthLabel(i.asOf) + (i.preliminary ? " (preliminary)" : "");
-    if (i.kind === "last" && i.asOfTime) return "Last trade " + stamp(i.asOfTime) + ", delayed 10 min";
+    if (i.kind === "last" && tradeTime(i.asOfTime)) return "Last trade " + stamp(tradeTime(i.asOfTime)) + ", delayed 10 min";
     if (i.kind === "last") return i.liveRead ? "Last trade, delayed 10 min" : "Last trade, read " + stamp(state.latest.generatedAt) + ", delayed 10 min";
     return (i.id === "tin" ? "LME settlement " : "Settled ") + dayLabel(i.asOf);
   }
@@ -557,7 +564,7 @@
           prev: t.changeAbs == null ? null : t.close - t.changeAbs, a: ["CNBC", settle], b: ["TradingView", t.close] };
         confirmed++;
       } else if (last != null && last > 0 && rel(last, t.close) <= LIVE_TOLERANCE) {
-        live[i.id] = { ok: true, label: "Last trade, " + label, kind: "last", value: last, asOf: (c.last_time || "").slice(0, 10) || i.asOf, asOfTime: c.last_time && c.last_time.includes("T") ? c.last_time : null,
+        live[i.id] = { ok: true, label: "Last trade, " + label, kind: "last", value: last, asOf: (tradeTime(c.last_time) && c.last_time.slice(0, 10)) || i.asOf, asOfTime: tradeTime(c.last_time),
           prev: prevClose, a: ["CNBC", last], b: ["TradingView", t.close] };
         confirmed++;
       } else {
