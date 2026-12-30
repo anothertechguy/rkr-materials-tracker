@@ -182,7 +182,6 @@ async function fetchTradingView(now) {
 
 async function fetchCnbc(now) {
   testDown("cnbc");
-  const today = etDate(now);
   const numbered = FUTURES.flatMap((f) => Array.from({ length: f.chain }, (_, i) => `${f.cnbc}.${i + 1}`));
   const named = FUTURES.flatMap((f) =>
     Array.from({ length: TEST_NO_NAMED ? 0 : f.months || 0 }, (_, i) => {
@@ -203,8 +202,7 @@ async function fetchCnbc(now) {
     settle: num(q.settlePrice), settleDate: q.settleDate || null, prev: num(q.previous_day_closing),
     expires: q.expiration_date || null, numbered: isNumbered,
   });
-  // A contract past its last trading day still answers with its final price. Leave it out.
-  const live = (q) => q && q.code === 0 && typeof q.symbol === "string" && num(q.last) !== null && !(q.expiration_date && q.expiration_date < today);
+  const live = (q) => q && q.code === 0 && typeof q.symbol === "string" && num(q.last) !== null;
   // Numbered chain first: the month is read from the name, e.g. "Copper (Mar'27)".
   for (const q of quotes) {
     if (!live(q) || !q.name) continue;
@@ -289,7 +287,7 @@ async function fetchBls(now) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         seriesid: BLS.map((b) => b.series),
-        startyear: String(now.getUTCFullYear() - 2),
+        startyear: String(now.getUTCFullYear() - 3), // keeps two full years on the chart in January too
         endyear: String(now.getUTCFullYear()),
       }),
     },
@@ -377,15 +375,19 @@ function buildFuture(f, tv, cnbc, fv, previous, now) {
   }
   // The first feed did not name a front month. Stay on the month already shown while the
   // second feed still carries it; otherwise take the first month of its numbered chain.
-  if (!key && previous && previous.contract && chain[previous.contract.key]) key = previous.contract.key;
-  if (!key) key = Object.keys(chain).sort().find((k) => chain[k].numbered) || null;
+  // A contract past its last trading day still answers with its final price, so it is
+  // never chosen this way.
+  const today = etDate(now);
+  const trading = (k) => Boolean(chain[k]) && !(chain[k].expires && chain[k].expires < today);
+  if (!key && previous && previous.contract && trading(previous.contract.key)) key = previous.contract.key;
+  if (!key) key = Object.keys(chain).sort().find((k) => chain[k].numbered && trading(k)) || null;
   if (!key) return hold("Could not identify the front-month contract.");
 
   const t = contracts[key] || null;
   const c = chain[key] || null;
   const v = fv || null;
   const label = contractLabel(key);
-  const fallbackDay = (t && t.tradeDate) || etDate(now);
+  const fallbackDay = (t && t.tradeDate) || today;
   // The third feed follows one contract month of its own choosing, which can differ from this
   // one around a roll. Its prior settlement matching ours exactly proves it is on the same month.
   const thirdOnThisMonth = (prior) => Boolean(v && v.prevClose !== null && prior !== null && same(v.prevClose, prior));
